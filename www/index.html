@@ -249,7 +249,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         </div>
         <button type="button" class="pvNav prev" id="pvPrev" aria-label="Önceki seçenek" hidden>&#8249;</button><button type="button" class="pvNav next" id="pvNext" aria-label="Sonraki seçenek" hidden>&#8250;</button>
         <div class="bubble" id="bubble" hidden></div>
-        <div class="hint" id="hint">Sürükle: odayı döndür. Pabblo'ya ve eşyalara dokun.</div>
+        <div class="hint" id="hint">Sürükle: döndür. Pabblo'ya, eşyalara veya yandaki odaya dokun.</div>
         <div class="camBtns">
           <button type="button" id="zoomIn" aria-label="Yakınlaştır">+</button>
           <button type="button" id="zoomOut" aria-label="Uzaklaştır">&minus;</button>
@@ -765,7 +765,7 @@ function init3D(){
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   var scene=new T.Scene();
-  var camera=new T.PerspectiveCamera(40,1,0.1,100);
+  var camera=new T.PerspectiveCamera(40,1,0.1,220);
   scene.add(new T.HemisphereLight(0xffffff,0xd8c8ff,0.9));
   var sun=new T.DirectionalLight(0xffffff,0.52);
   sun.position.set(8,12,12);sun.castShadow=true;sun.target.position.set(2.1,0,2.1);scene.add(sun.target);
@@ -1947,6 +1947,7 @@ function init3D(){
     floorMat.color.set(f.c);
     var ft=FT[f.tex||'planks'];
     if(floorMat.map!==ft){floorMat.map=ft;floorMat.needsUpdate=true;}
+    if(houseBuilt)paintHouse();
     var s=find('skins',V.skinOver||state.skin)||SKINS[0];
     C.bodyMat.color.set(s.c);C.darkMat.color.set(s.d);
     setEquip(equipNow());
@@ -1999,7 +2000,7 @@ function init3D(){
   function preset(mode){
     var g=cam.goal;
     if(HOUSE&&HOUSE.on){g.theta=0.28;g.phi=0.92;g.dist=28*cam.fit;g.tx=0;g.ty=0;g.tz=1.0;return;}
-    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=19*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
+    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=(HOUSE.n?25:19)*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
     else{g.theta=0.5;g.phi=0.26;g.dist=10.6*cam.fit;g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
   }
   var focusTimer=null;
@@ -2023,8 +2024,11 @@ function init3D(){
 
   /* ---- Oda geçişi ve önizleme ---- */
   function showRoom(id){
-    V.room=id;
-    for(var k in roomGroups)roomGroups[k].visible=(k===id);
+    var prev=V.room;V.room=id;
+    if(!V.noShift&&!HOUSE.on&&prev!==id){
+      var dd=ctrOf(id,prev);C.g.position.x-=dd.x;C.g.position.z-=dd.z;cam.cur.tx-=dd.x;cam.cur.tz-=dd.z;
+    }
+    layoutWorld();
     var r=find('rooms',id);if(r){C.tx=r.sx;C.tz=r.sz;}
     applyLook();preset(G.mode);
   }
@@ -2074,7 +2078,7 @@ function init3D(){
     try{
       var prevRoom=V.room,own=owns('rooms',id),pr=renderer.getPixelRatio(),sz=renderer.getSize(new T.Vector2());
       var W=480,H=360,oa=camera.aspect,gx=C.g.position.x,gz=C.g.position.z,here=(id===state.room);
-      clearGhosts();showRoom(id);
+      clearGhosts();V.noShift=true;V.solo=true;showRoom(id);
       if(!own){ITEMS.forEach(function(it){if(it.room===id){var g=addGhost(it,0);g.scale.setScalar(1);}});}
       anims.length=0;
       C.g.visible=here;if(here){C.g.position.set(C.tx,0,C.tz);}
@@ -2090,9 +2094,9 @@ function init3D(){
       var url=oc.toDataURL('image/jpeg',0.82);
       clearGhosts();C.g.visible=true;C.g.position.set(gx,0,gz);
       renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);camera.aspect=oa;camera.updateProjectionMatrix();
-      showRoom(prevRoom);
+      showRoom(prevRoom);V.noShift=false;V.solo=false;layoutWorld();
       return url;
-    }catch(e){return null;}
+    }catch(e){V.noShift=false;V.solo=false;return null;}
   }
 
   /* ---- Ev planı: tüm odalar yan yana, koridorlarla bağlı ---- */
@@ -2125,7 +2129,7 @@ function init3D(){
     });
     houseBuilt=true;
   }
-  function refreshHouse(){
+  function paintHouse(){
     var gray=new T.Color('#B9BDD2');
     ROOMS.forEach(function(r,i){
       var lk=(state.look&&state.look[r.id])||{wall:r.wall,floor:r.floor},hs=roomGroups[r.id].userData.hs,own=owns('rooms',r.id);
@@ -2135,6 +2139,9 @@ function init3D(){
       if(!own){hs.userData.fm.color.lerp(gray,0.6);hs.userData.wm.color.lerp(gray,0.6);}
       hs.userData.fm.needsUpdate=true;hs.userData.wm.needsUpdate=true;
     });
+  }
+  function refreshHouse(){
+    paintHouse();
     while(houseLabels.children.length){var o=houseLabels.children[0];houseLabels.remove(o);if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}}
     ROOMS.forEach(function(r,i){
       var own=owns('rooms',r.id),c=roomCell(i);
@@ -2149,10 +2156,10 @@ function init3D(){
       clearGhosts();creatureOnTop(false);V.lookOver=null;V.skinOver=null;V.equipOver=null;V.seasonOver=null;
       showRoom(state.room);
       refreshHouse();
-      HOUSE.on=true;HOUSE.lights=[];
+      HOUSE.on=true;HOUSE.lights=[];layoutWorld();
       shell.visible=false;houseGroup.visible=true;snow.visible=false;seasonGroup.visible=false;sun.castShadow=false;
       ROOMS.forEach(function(r,i){
-        var g=roomGroups[r.id],c=roomCell(i);g.visible=true;g.scale.setScalar(HS);g.position.set(c.x-2.1*HS,0,c.z-2.1*HS);g.userData.hs.visible=true;
+        var g=roomGroups[r.id],c=roomCell(i);g.visible=true;g.scale.setScalar(HS);g.position.set(c.x-2.1*HS,0,c.z-2.1*HS);g.userData.hs.visible=true;setGlass(g.userData.hs,false);
         g.traverse(function(o){if(o.isLight&&o.visible){o.visible=false;HOUSE.lights.push(o);}});
       });
       C.g.scale.setScalar(HS);G.holdFocus=false;preset(G.mode);
@@ -2162,10 +2169,60 @@ function init3D(){
       HOUSE.lights.forEach(function(o){o.visible=true;});HOUSE.lights=[];
       ROOMS.forEach(function(r){var g=roomGroups[r.id];g.scale.setScalar(1);g.position.set(0,0,0);if(g.userData.hs)g.userData.hs.visible=false;});
       C.g.scale.setScalar(1);
-      showRoom(V.room);
+      showRoom(V.room);C.g.position.set(C.tx,0,C.tz);
     }
   }
   G.house=setHouse;
+
+  /* ---- Bitişik odalar: oda içindeyken komşu odalar aynı ölçekte görünür ---- */
+  var SP=14,wLabels=new T.Group(),worldBase=null,wlab={},lg={};
+  HOUSE.n=true;scene.add(wLabels);
+  function roomIdx(id){for(var i=0;i<ROOMS.length;i++){if(ROOMS[i].id===id)return i;}return 0;}
+  function ctr(i){return {x:((i%4)-1.5)*SP,z:(Math.floor(i/4)-0.5)*SP};}
+  function ctrOf(a,b){var p=ctr(roomIdx(a)),q=ctr(roomIdx(b));return {x:p.x-q.x,z:p.z-q.z};}
+  function setMatGlass(m,on){var was=!!m.transparent;m.transparent=on;m.opacity=on?0.2:1;m.depthWrite=!on;if(was!==on)m.needsUpdate=true;}
+  function setGlass(hs,on){if(hs)setMatGlass(hs.userData.wm,on);}
+  function lockedGhosts(id){
+    if(lg[id])return lg[id];
+    var a=[];
+    ITEMS.forEach(function(it){
+      if(it.room!==id||!BUILD[it.b||it.id])return;
+      var g=buildItem(it);ghostify(g);g.userData.pick=null;roomGroups[id].add(g);a.push(g);
+    });
+    lg[id]=a;return a;
+  }
+  function layoutWorld(){
+    if(!houseBuilt)buildHouse();
+    if(!worldBase){worldBase=box(4*SP+1.6,0.5,2*SP+1.6,'#EDE6FF',0,-0.45,0);scene.add(worldBase);}
+    var cur=V.room,ci=roomIdx(cur),cc=ctr(ci),cx=ci%4,cr=Math.floor(ci/4),solo=!!V.solo,hz=HOUSE.on;
+    worldBase.visible=!solo&&!hz;wLabels.visible=!solo&&!hz;
+    if(hz){for(var id in lg)lg[id].forEach(function(g){g.visible=false;});return;}
+    worldBase.position.set(2.1-cc.x,-0.45,2.1-cc.z);
+    paintHouse();
+    ROOMS.forEach(function(r,i){
+      var g=roomGroups[r.id],c=ctr(i),isCur=(r.id===cur),near=Math.abs((i%4)-cx)<=1&&Math.abs(Math.floor(i/4)-cr)<=1;
+      var show=isCur||(near&&!solo),own=owns('rooms',r.id),hs=g.userData.hs;
+      g.scale.setScalar(1);g.position.set(c.x-cc.x,0,c.z-cc.z);g.visible=show;
+      if(hs){hs.visible=show&&!isCur;setGlass(hs,true);}
+      g.traverse(function(o){
+        if(!o.isLight)return;
+        if(isCur){if(o.userData._off){o.visible=true;o.userData._off=false;}}
+        else if(o.visible){o.visible=false;o.userData._off=true;}
+      });
+      if(own){if(lg[r.id]){lg[r.id].forEach(function(x){g.remove(x);});delete lg[r.id];}}
+      else if(show&&!isCur){lockedGhosts(r.id).forEach(function(x){x.visible=true;});}
+      else if(lg[r.id]){lg[r.id].forEach(function(x){x.visible=false;});}
+      var key=(own?1:0)+':'+(state.room===r.id?1:0),wl=wlab[r.id];
+      if(!wl||wl.key!==key){
+        if(wl){wLabels.remove(wl.sp);if(wl.sp.material.map)wl.sp.material.map.dispose();wl.sp.material.dispose();}
+        var sp=labelSprite(r.short,own?(state.room===r.id?'Pabblo burada':'Açık'):'Kilitli · '+r.price,!own);
+        sp.scale.set(3.4,1.23,1);sp.userData.roomId=r.id;wLabels.add(sp);wl=wlab[r.id]={key:key,sp:sp};
+      }
+      wl.sp.visible=show&&!isCur;wl.sp.position.set(c.x-cc.x+2.1,1.1,c.z-cc.z+6.4);
+    });
+    var nb=!solo;setMatGlass(wallMatB,nb&&cr>0);setMatGlass(wallMatL,nb&&cx>0);
+    wallB.castShadow=!(nb&&cr>0);wallL.castShadow=!(nb&&cx>0);
+  }
 
   /* ---- Sürükleme ve dokunma ---- */
   var drag=null,ray=new T.Raycaster(),ndc=new T.Vector2();
@@ -2195,8 +2252,21 @@ function init3D(){
       var oo=hh[0].object;while(oo&&!oo.userData.roomId)oo=oo.parent;if(oo&&G.onHouse)G.onHouse(oo.userData.roomId);return;
     }
     var roots=[C.g].concat(roomGroups[V.room].children,previewGroup.children);
-    var hits=ray.intersectObjects(roots,true);if(!hits.length)return;
-    var o=hits[0].object;while(o&&!o.userData.pick)o=o.parent;if(!o)return;
+    var hits=ray.intersectObjects(roots,true),o=null;
+    function visChain(q){while(q){if(!q.visible)return false;q=q.parent;}return true;}
+    for(var hi=0;hi<hits.length&&!o;hi++){var q=hits[hi].object;while(q&&!q.userData.pick)q=q.parent;if(q&&visChain(hits[hi].object))o=q;}
+    if(!o){
+      var nr=[];ROOMS.forEach(function(r){if(r.id!==V.room&&roomGroups[r.id].visible)nr.push(roomGroups[r.id]);});
+      var lh=ray.intersectObjects(wLabels.children,false);
+      for(var li=0;li<lh.length;li++){if(lh[li].object.visible&&lh[li].object.userData.roomId&&G.onHouse){G.onHouse(lh[li].object.userData.roomId);return;}}
+      var nh=ray.intersectObjects(nr,true);
+      for(var ni=0;ni<nh.length;ni++){
+        if(!visChain(nh[ni].object))continue;
+        var oq=nh[ni].object;while(oq&&!oq.userData.roomId)oq=oq.parent;
+        if(oq&&G.onHouse){G.onHouse(oq.userData.roomId);return;}
+      }
+      return;
+    }
     var id=o.userData.pick;
     if(id==='creature'){
       if(G.onPet)G.onPet();
@@ -2209,8 +2279,8 @@ function init3D(){
     else if(it){say(it.name+(grpObj&&grpObj.userData.ghost?' (deneme)':''));}
     if(grpObj)wiggles.push({o:grpObj,t:0});
   }
-  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,5,HOUSE.on?70:28);});
-  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,5,HOUSE.on?70:34);});
+  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,5,HOUSE.on?70:60);});
+  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,5,HOUSE.on?70:60);});
   $('camReset').addEventListener('click',function(){G.holdFocus=false;preset(G.mode);});
 
   /* ---- Döngü ---- */
@@ -2465,7 +2535,7 @@ function toggleHouse(on){
     $('houseBtn').textContent='■ Ev planından çık';$('hint').hidden=false;$('hint').textContent='Bir odaya dokun: o odaya git. Sürükle: evi döndür.';
   }else{
     houseOn=false;g3('house',false);
-    $('houseBtn').textContent='🏠 Ev planı';$('hint').textContent=(curTab==='focus'||curTab==='prog')?'Sürükle: odayı döndür. Pabblo\'ya ve eşyalara dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
+    $('houseBtn').textContent='🏠 Ev planı';$('hint').textContent=(curTab==='focus'||curTab==='prog')?'Sürükle: döndür. Pabblo\'ya, eşyalara veya yandaki odaya dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
   }
 }
 var tour=null;
@@ -2546,7 +2616,7 @@ function tab(which){
   $('viewFocus').hidden=!f;$('viewHome').hidden=!h;$('viewRoom').hidden=!sh;$('viewProg').hidden=!pr;
   document.body.classList.toggle('sticky-stage',h||sh);
   g3('setMode',(f||pr)?'focus':'room');
-  $('hint').textContent=(f||pr)?'Sürükle: odayı döndür. Pabblo\'ya ve eşyalara dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
+  $('hint').textContent=(f||pr)?'Sürükle: döndür. Pabblo\'ya, eşyalara veya yandaki odaya dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
   if(was==='focus'||was==='prog'){if(h||sh)panelRoom=state.room;}
   if(h||sh){renderRoomUI();renderShop();}
   if(h)refreshThumbs();
