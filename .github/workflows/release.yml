@@ -28,9 +28,8 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           else
-            echo "::warning::KEYSTORE_BASE64 yok: gecici deneme anahtariyla derleniyor, bu AAB Play'e YUKLENMEZ"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 -alias pabblo -keyalg RSA -keysize 2048 -validity 100 -storepass deneme1234 -keypass deneme1234 -dname "CN=test"
-            echo "KS_PASS=deneme1234" >> "$GITHUB_ENV"
+            echo "::error::KEYSTORE_BASE64 secret eksik. Settings > Secrets and variables > Actions bolumunden ekle."
+            exit 1
           fi
           echo "KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - run: npm install
