@@ -22,9 +22,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Anahtar dosyasi
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          test -n "${{ secrets.KEYSTORE_BASE64 }}" || { echo "KEYSTORE_BASE64 secret eksik"; exit 1; }
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          else
+            echo "::warning::KEYSTORE_BASE64 yok: gecici deneme anahtariyla derleniyor, bu AAB Play'e YUKLENMEZ"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 -alias pabblo -keyalg RSA -keysize 2048 -validity 100 -storepass deneme1234 -keypass deneme1234 -dname "CN=test"
+            echo "KS_PASS=deneme1234" >> "$GITHUB_ENV"
+          fi
           echo "KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - run: npm install
       - run: npx cap add android
