@@ -1,7 +1,7 @@
 import os,re
 from PIL import Image
 base='android/app/src/main'
-pkg='com.pabblo.app'
+pkg='com.enessen.pabblo'
 jdir=f'{base}/java/'+pkg.replace('.','/')
 res=f'{base}/res'
 os.makedirs(jdir,exist_ok=True)
