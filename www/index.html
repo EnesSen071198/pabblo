@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .app{max-width:1560px;margin-inline:auto;display:flex;flex-direction:column;gap:16px;min-width:0}
 /* üst çubuk */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand wallet" "nav nav";align-items:center;gap:10px 12px;
-  padding:12px 0 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  padding:12px 0 10px;background:var(--bg);box-shadow:0 10px 12px -12px var(--shadow)}
 .brand{grid-area:brand;display:flex;align-items:center;gap:12px;min-width:0}
 .logo{width:42px;height:42px;border-radius:13px;flex:none;background:#fff;border:2px solid #C9D5FF;display:grid;place-items:center;box-shadow:0 6px 14px -6px var(--shadow)}
 .logo svg{width:32px;height:32px;display:block}
@@ -222,6 +222,29 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
   body.sticky-stage .stageCol{position:sticky;top:calc(var(--topH) + env(safe-area-inset-top,0px));z-index:20;background:var(--bg);padding-bottom:8px;margin-bottom:-8px}
   body.sticky-stage .stage{height:clamp(230px,36vh,330px)}
 }
+
+/* sadelestirme */
+.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;color:var(--fg);padding:2px 0;min-height:32px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:0 4px 3px 8px;transition:transform .15s;flex:none}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.fold>summary b{margin-left:auto;font-size:.85rem;color:var(--accent)}
+.fold.in{border-top:1px solid var(--line);padding-top:10px}
+.fold.in>summary{font-size:.92rem;color:var(--muted)}
+.fold.in[open]>*:not(summary){margin-top:10px}
+@media(max-width:700px){
+  body{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .card{padding:18px 16px;border-radius:22px}
+  .chip{padding:11px 18px;font-size:.98rem}
+  .btn{padding:18px 20px;font-size:1.12rem}
+  .btn.sm{padding:13px 16px}
+  .tagAdd input{padding:14px 16px;font-size:1rem}
+  .timeIn input{width:120px;padding:12px}
+  .shop{grid-template-columns:1fr}
+  .shop li{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+  .shop .hd{flex:1}
+  .shop .ft{margin:0;flex-direction:column;align-items:flex-end;gap:6px;flex-wrap:nowrap}
+}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -266,9 +289,11 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         <div class="card stack" id="goalCard">
           <div class="row2"><div class="eyebrow">Günlük hedef</div><span id="goalTxt"></span></div>
           <div class="bar"><i id="goalBar"></i></div>
+          <details class="fold in"><summary>Hedefi değiştir</summary>
           <div class="chips" id="goalChips" role="radiogroup" aria-label="Günlük hedef"></div>
           <div class="brk"><button type="button" class="btn ghost sm" id="goalMinus" aria-label="Hedefi 15 dakika azalt">−15 dk</button><button type="button" class="btn ghost sm" id="goalPlus" aria-label="Hedefi 15 dakika artır">+15 dk</button></div>
           <small id="goalSub" style="color:var(--muted)"></small>
+          </details>
           <div class="pomoBanner" id="pomoBanner" hidden><span id="pomoBannerTxt"></span><button type="button" class="btn ghost sm" id="pomoCancel">Döngüyü durdur</button></div>
         </div>
         <div class="card stack" id="setup">
@@ -276,20 +301,22 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
             <div class="eyebrow">Süre seç</div>
             <div class="chips" role="radiogroup" aria-label="Hazır süreler" id="presets"></div>
           </div>
-          <div>
-            <div class="eyebrow">Ya da kendin yaz</div>
+          <details class="fold in">
+            <summary>Özel süre yaz</summary>
             <div class="timeIn">
               <label for="inH">Saat<input id="inH" type="number" inputmode="numeric" min="0" max="12" step="1" value="0"></label>
               <span class="sep" aria-hidden="true">:</span>
               <label for="inM">Dakika<input id="inM" type="number" inputmode="numeric" min="0" max="59" step="1" value="25"></label>
             </div>
-          </div>
+          </details>
           <div>
-            <div class="eyebrow">Konu <small style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">· kendi konunu ekle, silmek için ×</small></div>
+            <div class="eyebrow">Konu</div>
             <div class="chips" id="tagChips" role="radiogroup" aria-label="Konu"></div>
             <div class="tagAdd"><input id="tagIn" maxlength="20" placeholder="Kendi konunu yaz (örn. ALES)" aria-label="Yeni konu"><button type="button" class="btn ghost sm" id="tagAddBtn">Ekle</button></div>
           </div>
           <div class="summary" id="summary"></div>
+          <details class="fold in"><summary>Seans ayarları</summary>
+          <div class="stack">
           <button class="switch" id="deepSwitch" type="button" role="switch" aria-checked="true">
             <span class="knob"></span>
             <span><b>Derin Odak</b><small>Bu sekmeden 5 saniyeden uzun ayrılırsan Pabblo üzülür ve seans biter.</small></span>
@@ -298,6 +325,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
             <span class="knob"></span>
             <span><b>Ses</b><small>Bilye ve seans sonu için kısa sesler.</small></span>
           </button>
+          </div></details>
           <button class="btn" id="startBtn" type="button">Odaklan</button>
           <div class="brk"><button type="button" class="btn ghost sm" data-brk="300">5 dk mola</button><button type="button" class="btn ghost sm" data-brk="600">10 dk mola</button><button type="button" class="btn ghost sm" data-brk="900">15 dk mola</button></div>
         </div>
@@ -333,7 +361,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         </div>
 
         <div id="extras" class="stack">
-        <div class="card stack" id="pomoCard">
+        <details class="card fold" id="pomoCard"><summary>Pomodoro döngüsü</summary><div class="stack" style="margin-top:10px">
           <button class="switch" id="pomoSwitch" type="button" role="switch" aria-checked="false"><span class="knob"></span><span><b>Pomodoro döngüsü</b><small id="pomoSub"></small></span></button>
           <div id="pomoOpts" class="stack" hidden>
             <div><div class="eyebrow">Kısa mola</div><div class="chips" id="pomoShort" role="radiogroup"></div></div>
@@ -342,22 +370,20 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
           </div>
           <div class="summary" id="pomoStatus" hidden></div>
           <button class="btn ghost sm" id="pomoReset" type="button" hidden>Döngüyü sıfırla</button>
-        </div>
-        <div class="card stack" id="ambCard">
-          <div class="eyebrow">Odak sesi</div>
+        </div></details>
+        <details class="card fold" id="ambCard"><summary>Odak sesi</summary><div class="stack" style="margin-top:10px">
           <div class="chips" id="ambChips" role="radiogroup" aria-label="Odak sesi"></div>
           <label class="vol">Ses seviyesi<input type="range" id="ambVol" min="0" max="100" step="5" aria-label="Ses seviyesi"></label>
           <button class="switch" id="ambAuto" type="button" role="switch" aria-checked="true"><span class="knob"></span><span><b>Seans başlayınca kendiliğinden çal</b><small>Seans ve Pomodoro boyunca çalar, bitince susar.</small></span></button>
           <button class="btn ghost sm" id="ambTest" type="button">▶ Dinle</button>
-        </div>
-        <div class="card stack" id="careCard">
-          <div class="row2"><div class="eyebrow">Pabblo'nun durumu</div><b id="careState"></b></div>
+        </div></details>
+        <details class="card fold" id="careCard"><summary>Pabblo'nun durumu <b id="careState"></b></summary><div class="stack" style="margin-top:10px">
           <div class="meter"><span>Tokluk</span><div class="bar"><i id="foodBar"></i></div><b id="foodVal"></b></div>
           <div class="meter"><span>Mutluluk</span><div class="bar"><i id="joyBar"></i></div><b id="joyVal"></b></div>
           <div class="chips" id="foodBtns"></div>
           <div class="brk"><button type="button" class="btn sm" id="playBtn">Bilye Avı oyna</button><button type="button" class="btn ghost sm" id="petBtn">Sev</button></div>
           <small id="careNote" style="color:var(--muted)"></small>
-        </div>
+        </div></details>
         </div>
 
         <div class="card">
@@ -392,14 +418,14 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
       <section id="viewProg" role="tabpanel" aria-labelledby="tabProg" class="stack" hidden>
         <div class="card stack" id="streakCard"></div>
         <div class="card stack"><div class="eyebrow">Günlük görevler</div><div id="questList" class="stack"></div></div>
-        <div class="card stack"><div class="eyebrow">Son 7 gün (dakika)</div><div class="wk" id="weekChart"></div><div class="summary" id="weekSum"></div></div>
+        <details class="card fold"><summary>Son 7 gün</summary><div class="stack" style="margin-top:10px"><div class="wk" id="weekChart"></div><div class="summary" id="weekSum"></div></div></details>
         <div class="card stack">
           <div class="eyebrow">Konulara göre</div>
           <div class="chips" id="rangeChips" role="radiogroup" aria-label="Aralık"><button type="button" class="chip" role="radio" data-r="7" aria-checked="true">7 gün</button><button type="button" class="chip" role="radio" data-r="30" aria-checked="false">30 gün</button><button type="button" class="chip" role="radio" data-r="0" aria-checked="false">Tümü</button></div>
           <div class="stack" id="tagBars" style="gap:10px"></div>
         </div>
         <div class="card stack" id="reportCard"></div>
-        <div class="card stack"><div class="eyebrow">Başarımlar</div><div class="ach" id="achGrid"></div></div>
+        <details class="card fold"><summary>Başarımlar</summary><div class="ach" id="achGrid" style="margin-top:10px"></div></details>
         <div class="card stack">
           <div class="eyebrow">Hatırlatma</div>
           <div class="row2"><button class="switch" id="remSwitch" type="button" role="switch" aria-checked="false" style="flex:1;min-width:200px"><span class="knob"></span><span><b>Günlük hatırlatma</b><small id="remStatus">Kapalı</small></span></button><input class="remT" id="remTime" type="time" value="20:00" aria-label="Hatırlatma saati"></div>
