@@ -84,6 +84,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:80%;background:#fff;color:var(--fg);padding:8px 16px;border-radius:16px;font-weight:800;text-align:center;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);pointer-events:none}
 .hud:not([hidden])~.bubble{top:auto;bottom:60px}
 .pv:not([hidden])~.bubble{top:auto;bottom:60px}
+.pvNav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:68px;border:0;border-radius:16px;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-size:2.2rem;line-height:1;font-weight:800;z-index:4;padding:0 0 4px;cursor:pointer;box-shadow:0 4px 14px rgba(60,60,140,.18)}
+.pvNav.prev{left:10px}.pvNav.next{right:10px}.pvNav:active{transform:translateY(-50%) scale(.94)}
 .camBtns{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .camBtns button{min-width:40px;height:40px;border-radius:12px;border:0;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-weight:800;padding:0 12px}
 .hint{position:absolute;left:16px;bottom:18px;max-width:calc(100% - 220px);font-size:.78rem;font-weight:800;color:var(--fg);pointer-events:none}
@@ -223,6 +225,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
           <div class="pvTxt"><b id="pvName"></b><span id="pvSub"></span></div>
           <div class="pvBtns"><button type="button" id="pvBuy" class="buy">Satın al</button><button type="button" id="pvClose">Kapat</button></div>
         </div>
+        <button type="button" class="pvNav prev" id="pvPrev" aria-label="Önceki seçenek" hidden>&#8249;</button><button type="button" class="pvNav next" id="pvNext" aria-label="Sonraki seçenek" hidden>&#8250;</button>
         <div class="bubble" id="bubble" hidden></div>
         <div class="hint" id="hint">Sürükle: odayı döndür. Pabblo'ya ve eşyalara dokun.</div>
         <div class="camBtns">
@@ -343,7 +346,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
       <section id="viewHome" role="tabpanel" aria-labelledby="tabHome" class="stack" hidden>
         <div class="card stack">
           <div class="eyebrow">Pabblo'nun evi · kilitli odalar 3D olarak görünür</div>
-          <button type="button" class="btn ghost sm" id="tourBtn">▶ Evi 3D gez</button>
+          <div class="brk"><button type="button" class="btn sm" id="houseBtn">🏠 Ev planı</button><button type="button" class="btn ghost sm" id="tourBtn">▶ Evi 3D gez</button></div>
           <div class="rooms" id="roomChips" role="tablist" aria-label="Odalar"></div>
           <div id="roomInfo"></div>
         </div>
@@ -435,8 +438,8 @@ var ITEMS=[
   {id:'gd_planter',room:'bahce',b:'planter',pos:[5.9,0,-3.5],name:'Saksılık',price:11,sub:'Kaktüs, eğrelti, çiçek',c:'#E2A867'},
   {id:'gd_tv',room:'bahce',b:'tvset',pos:[-3.5,0,6.0],rot:1.5708,name:'Bahçe televizyonu',price:28,sub:'Ünitesi ve ses barıyla',c:'#0B0B12'},
   /* Oturma odası */
-  {id:'l_plant',room:'oturma',b:'plant',pos:[3.3,0,2.8],name:'Salon bitkisi',price:4,sub:'Geniş yapraklı',c:'#12C25A'},
-  {id:'l_rug',room:'oturma',b:'lrug',name:'Salon halısı',price:6,sub:'Üç katmanlı büyük halı',c:'#FF8A1F'},
+  {id:'l_plant',room:'oturma',b:'plant',pos:[3.3,0,2.8],name:'Salon bitkisi',price:0,sub:'Hediye · geniş yapraklı',c:'#12C25A'},
+  {id:'l_rug',room:'oturma',b:'lrug',name:'Salon halısı',price:0,sub:'Hediye · üç katmanlı büyük halı',c:'#FF8A1F'},
   {id:'l_painting',room:'oturma',b:'painting',pos:[-0.4,2.9,-3.93],name:'Büyük tablo',price:6,sub:'Kanepenin üstüne',c:'#FFC400'},
   {id:'l_lamp',room:'oturma',b:'lamp',pos:[-3.4,0,3.1],name:'Okuma lambası',price:7,sub:'Dokununca yanar söner',c:'#FFD23F'},
   {id:'l_coffee',room:'oturma',b:'coffee',name:'Sehpa',price:9,sub:'Vazo ve dergiyle',c:'#00C2A8'},
@@ -612,7 +615,9 @@ if(state.owned.rooms.indexOf(state.room)<0)state.room='oda';
 var FREE={oda:'a_oda',oturma:'l_armchair',mutfak:'a_mutfak',banyo:'a_banyo',garaj:'a_garaj',cocuk:'a_cocuk',catik:'a_catik',bahce:'a_bahce'};
 if(state.tags.indexOf(state.tag)<0)state.tag=state.tags[0]||'Genel';
 if(state.season&&state.owned.seasons.indexOf(state.season)<0)state.season=null;
-state.owned.rooms.forEach(function(r){if(FREE[r]&&state.owned.items.indexOf(FREE[r])<0)state.owned.items.push(FREE[r]);});
+var FREE2={oturma:['l_plant','l_rug']};
+function giveFree(r){var a=[FREE[r]].concat(FREE2[r]||[]);a.forEach(function(id){if(id&&state.owned.items.indexOf(id)<0)state.owned.items.push(id);});return a;}
+state.owned.rooms.forEach(function(r){giveFree(r);});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
 function find(kind,id){var l=LIST[kind];for(var i=0;i<l.length;i++){if(l[i].id===id)return l[i];}return null;}
@@ -1850,6 +1855,7 @@ function init3D(){
   var cam={cur:{theta:0.62,phi:0.45,dist:14,tx:0,ty:1.9,tz:0},goal:{theta:0.62,phi:0.45,dist:14,tx:0,ty:1.9,tz:0},fit:1};
   function preset(mode){
     var g=cam.goal;
+    if(HOUSE&&HOUSE.on){g.theta=0.28;g.phi=0.92;g.dist=28*cam.fit;g.tx=0;g.ty=0;g.tz=1.0;return;}
     if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=19*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
     else{g.theta=0.5;g.phi=0.26;g.dist=10.6*cam.fit;g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
   }
@@ -1941,6 +1947,78 @@ function init3D(){
     }catch(e){return null;}
   }
 
+  /* ---- Ev planı: tüm odalar yan yana, koridorlarla bağlı ---- */
+  var HS=0.5,HGAP=7.5,HOUSE={on:false,lights:[]},houseGroup=new T.Group(),houseLabels=new T.Group(),houseBuilt=false;
+  houseGroup.visible=false;scene.add(houseGroup);houseGroup.add(houseLabels);
+  function roomCell(i){return {x:((i%4)-1.5)*HGAP,z:(Math.floor(i/4)-0.5)*HGAP};}
+  function labelSprite(name,sub,locked){
+    var c2=document.createElement('canvas');c2.width=360;c2.height=130;var x=c2.getContext('2d');
+    x.fillStyle=locked?'rgba(70,72,110,0.92)':'rgba(255,255,255,0.94)';
+    var r=26,w=360,h=130;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.closePath();x.fill();
+    x.textAlign='center';x.fillStyle=locked?'#FFFFFF':'#2B2A6B';x.font='bold 52px sans-serif';x.fillText(name,w/2,62);
+    x.font='bold 32px sans-serif';x.fillStyle=locked?'#FFD9A0':'#5B63D6';x.fillText(sub,w/2,106);
+    var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c2),transparent:true,depthTest:false}));
+    sp.scale.set(4.6,1.66,1);sp.renderOrder=30;return sp;
+  }
+  function buildHouse(){
+    var W=4*HGAP+1.4,D=2*HGAP+1.4;
+    houseGroup.add(box(W,0.5,D,'#E4DBFF',0,-0.45,0));
+    houseGroup.add(box(W-0.6,0.03,D-0.6,'#F3EEFF',0,-0.19,0));
+    [-1,0,1].forEach(function(k){houseGroup.add(box(1.2,0.04,D-0.6,'#FFF2D0',k*HGAP,-0.17,0));});
+    houseGroup.add(box(W-0.6,0.04,1.2,'#FFF2D0',0,-0.17,0));
+    ROOMS.forEach(function(r,i){
+      var hs=new T.Group(),fm=new T.MeshStandardMaterial({color:'#F0A450',roughness:0.75}),wm=new T.MeshStandardMaterial({color:'#9B83FF',roughness:0.9});
+      var f=new T.Mesh(new T.BoxGeometry(12.8,0.5,12.8),fm);f.position.set(2.1,-0.25,2.1);f.receiveShadow=true;hs.add(f);
+      var a=new T.Mesh(new T.BoxGeometry(12.8,4.8,0.3),wm);a.position.set(2.1,2.4,-4.15);hs.add(a);
+      var b=new T.Mesh(new T.BoxGeometry(0.3,4.8,12.5),wm);b.position.set(-4.15,2.4,2.25);hs.add(b);
+      hs.add(box(12.8,0.12,0.36,'#FFFFFF',2.1,4.86,-4.15));hs.add(box(0.36,0.12,12.5,'#FFFFFF',-4.15,4.86,2.25));
+      hs.userData.fm=fm;hs.userData.wm=wm;hs.visible=false;
+      var g=roomGroups[r.id];g.add(hs);g.userData.hs=hs;g.userData.roomId=r.id;
+    });
+    houseBuilt=true;
+  }
+  function refreshHouse(){
+    var gray=new T.Color('#B9BDD2');
+    ROOMS.forEach(function(r,i){
+      var lk=(state.look&&state.look[r.id])||{wall:r.wall,floor:r.floor},hs=roomGroups[r.id].userData.hs,own=owns('rooms',r.id);
+      var w=find('walls',lk.wall)||WALLS[0],f=find('floors',lk.floor)||FLOORS[0];
+      hs.userData.fm.color.set(f.c);hs.userData.fm.map=FT[f.tex||'planks'];
+      hs.userData.wm.color.set(w.c);hs.userData.wm.map=WT[w.tex||'stripe'];
+      if(!own){hs.userData.fm.color.lerp(gray,0.6);hs.userData.wm.color.lerp(gray,0.6);}
+      hs.userData.fm.needsUpdate=true;hs.userData.wm.needsUpdate=true;
+    });
+    while(houseLabels.children.length){var o=houseLabels.children[0];houseLabels.remove(o);if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}}
+    ROOMS.forEach(function(r,i){
+      var own=owns('rooms',r.id),c=roomCell(i);
+      var sp=labelSprite(r.short,own?(state.room===r.id?'Pabblo burada':'Açık'):'Kilitli · '+r.price,!own);
+      sp.position.set(c.x,1.0,c.z+4.15);houseLabels.add(sp);
+    });
+  }
+  function setHouse(on){
+    on=!!on;if(on===HOUSE.on)return;
+    if(on){
+      if(!houseBuilt)buildHouse();
+      clearGhosts();creatureOnTop(false);V.lookOver=null;V.skinOver=null;V.equipOver=null;V.seasonOver=null;
+      showRoom(state.room);
+      refreshHouse();
+      HOUSE.on=true;HOUSE.lights=[];
+      shell.visible=false;houseGroup.visible=true;snow.visible=false;seasonGroup.visible=false;sun.castShadow=false;
+      ROOMS.forEach(function(r,i){
+        var g=roomGroups[r.id],c=roomCell(i);g.visible=true;g.scale.setScalar(HS);g.position.set(c.x-2.1*HS,0,c.z-2.1*HS);g.userData.hs.visible=true;
+        g.traverse(function(o){if(o.isLight&&o.visible){o.visible=false;HOUSE.lights.push(o);}});
+      });
+      C.g.scale.setScalar(HS);G.holdFocus=false;preset(G.mode);
+    }else{
+      HOUSE.on=false;
+      shell.visible=true;houseGroup.visible=false;seasonGroup.visible=true;sun.castShadow=true;
+      HOUSE.lights.forEach(function(o){o.visible=true;});HOUSE.lights=[];
+      ROOMS.forEach(function(r){var g=roomGroups[r.id];g.scale.setScalar(1);g.position.set(0,0,0);if(g.userData.hs)g.userData.hs.visible=false;});
+      C.g.scale.setScalar(1);
+      showRoom(V.room);
+    }
+  }
+  G.house=setHouse;
+
   /* ---- Sürükleme ve dokunma ---- */
   var drag=null,ray=new T.Raycaster(),ndc=new T.Vector2();
   var PHRASES=['Merhaba!','Bugün odaklanmaya hazırım.','Bir bilye daha, bir eşya daha.','Evimi çok sevdim.','Hadi biraz örgü örelim.','Beni gıdıkladın!'];
@@ -1964,6 +2042,10 @@ function init3D(){
     var r=cv.getBoundingClientRect();
     ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
     ray.setFromCamera(ndc,camera);
+    if(HOUSE.on){
+      var rs=ROOMS.map(function(r){return roomGroups[r.id];}),hh=ray.intersectObjects(rs,true);if(!hh.length)return;
+      var oo=hh[0].object;while(oo&&!oo.userData.roomId)oo=oo.parent;if(oo&&G.onHouse)G.onHouse(oo.userData.roomId);return;
+    }
     var roots=[C.g].concat(roomGroups[V.room].children,previewGroup.children);
     var hits=ray.intersectObjects(roots,true);if(!hits.length)return;
     var o=hits[0].object;while(o&&!o.userData.pick)o=o.parent;if(!o)return;
@@ -1978,8 +2060,8 @@ function init3D(){
     else if(it){say(it.name+(grpObj&&grpObj.userData.ghost?' (deneme)':''));}
     if(grpObj)wiggles.push({o:grpObj,t:0});
   }
-  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,5,28);});
-  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,5,34);});
+  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,5,HOUSE.on?70:28);});
+  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,5,HOUSE.on?70:34);});
   $('camReset').addEventListener('click',function(){G.holdFocus=false;preset(G.mode);});
 
   /* ---- Döngü ---- */
@@ -1995,7 +2077,8 @@ function init3D(){
     camera.lookAt(c.tx,c.ty,c.tz);
     var cg=C.g,jump=0,wk=Math.min(1,dt*3);
     if(snow.visible&&snow.userData.cfg){var sc=snow.userData.cfg;for(var si=0;si<SN;si++){var yy=snPos[si*3+1]-sc.sp*dt;snPos[si*3]+=Math.sin(tAll*0.8+si)*sc.sw*dt;if(yy<0)yy=7;if(yy>7)yy=0;snPos[si*3+1]=yy;}snGeo.attributes.position.needsUpdate=true;}
-    cg.position.x+=(C.tx-cg.position.x)*wk;cg.position.z+=(C.tz-cg.position.z)*wk;
+    if(HOUSE.on){var rgp=roomGroups[V.room].position;cg.position.x+=(rgp.x+C.tx*HS-cg.position.x)*wk;cg.position.z+=(rgp.z+C.tz*HS-cg.position.z)*wk;}
+    else{cg.position.x+=(C.tx-cg.position.x)*wk;cg.position.z+=(C.tz-cg.position.z)*wk;}
     if(jumpT>0){jumpT-=dt;jump=Math.abs(Math.sin((1-Math.max(0,jumpT)/0.7)*Math.PI))*1.1;}
     if(mood==='done'){doneT+=dt;if(doneT<3.2)jump=Math.max(jump,Math.abs(Math.sin(doneT*5.5))*0.95);}
     var s=Math.sin(tAll*2.2)*0.014;
@@ -2137,7 +2220,7 @@ function renderShop(){
       btns=sel?'<button type="button" class="on" disabled>Seçili</button>':own?'<button type="button" data-act="pick" data-id="'+it.id+'">Seç</button>':pvBtn+buyBtn(shopCat,it);
     }
     var on=pv&&pv.kind===shopCat&&pv.id===it.id;
-    h+='<li'+(on?' class="pvOn"':'')+'><div class="hd"><span class="sw" style="background:'+it.c+'"></span><div class="info"><div class="name">'+it.name+'</div>'+
+    h+='<li data-id="'+it.id+'"'+(on?' class="pvOn"':'')+'><div class="hd"><span class="sw" style="background:'+it.c+'"></span><div class="info"><div class="name">'+it.name+'</div>'+
       (it.sub?'<div class="sub">'+it.sub+'</div>':'')+'</div></div><div class="ft">'+priceHtml(it,own)+'<div class="btns">'+btns+'</div></div></li>';
   });
   $('shopList').innerHTML=h;
@@ -2145,7 +2228,7 @@ function renderShop(){
 var thumbs={};
 var LOCKSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function refreshThumbs(){
-  if(!G.ok||pv||run.st==='running'||$('viewHome').hidden)return;
+  if(!G.ok||pv||houseOn||run.st==='running'||$('viewHome').hidden)return;
   ROOMS.forEach(function(r){var u=G.snapshot(r.id);if(u)thumbs[r.id]=u;});
   renderRoomUI();
 }
@@ -2173,13 +2256,30 @@ function renderShopRooms(){
   ROOMS.forEach(function(r){h+='<button type="button" class="chip sm" role="tab" data-sroom="'+r.id+'" aria-selected="'+(panelRoom===r.id)+'">'+r.short+(roomOwned(r.id)?'':' <span class="lk">· kilitli</span>')+'</button>';});
   $('shopRooms').innerHTML=h;
 }
+function pvList(){
+  if(!pv)return [];
+  if(pv.kind==='rooms')return ROOMS;
+  if(pv.kind==='items'){var it=find('items',pv.id);if(!it)return [];return ITEMS.filter(function(i){return i.room===it.room&&(!owns('items',i.id)||i.id===pv.id);});}
+  return LIST[pv.kind]||[];
+}
+function pvStep(d){
+  var L=pvList();if(!pv||L.length<2)return;var ix=0;
+  for(var q=0;q<L.length;q++){if(L[q].id===pv.id)ix=q;}
+  var n=L[(ix+d+L.length)%L.length];
+  if(pv.kind==='rooms'){panelRoom=n.id;renderRoomUI();}
+  startPreview(pv.kind,n.id);
+}
 function renderPv(){
-  if(!pv){$('pvBar').hidden=true;return;}
-  var it=find(pv.kind,pv.id);if(!it){$('pvBar').hidden=true;return;}
+  if(!pv){$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;return;}
+  var it=find(pv.kind,pv.id);if(!it){$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;return;}
   $('pvName').textContent=it.name;
-  var own=ownsK(pv.kind,pv.id),b=$('pvBuy');
-  $('pvSub').textContent='Deniyorsun'+(own?'':' · '+it.price+' bilye');
-  b.hidden=own;
+  var own=ownsK(pv.kind,pv.id),b=$('pvBuy'),L=pvList(),ix=0;
+  for(var q=0;q<L.length;q++){if(L[q].id===pv.id)ix=q;}
+  $('pvSub').textContent=(L.length>1?(ix+1)+'/'+L.length+' · ':'')+'Deniyorsun'+(own?'':' · '+it.price+' bilye');
+  $('pvPrev').hidden=$('pvNext').hidden=!(L.length>1);
+  var selectable=own&&pv.kind!=='items'&&pv.kind!=='rooms'&&!selectedK(pv.kind,pv.id);
+  b.hidden=own&&!selectable;
+  if(selectable){b.disabled=false;b.textContent=pv.kind==='acc'?'Tak':pv.kind==='seasons'?'Aç':'Seç';}
   if(!own){
     if(pv.kind==='items'&&!roomOwned(it.room)){b.disabled=true;b.textContent='Önce odayı aç';}
     else if(state.marbles<it.price){b.disabled=true;b.textContent=(it.price-state.marbles)+' bilye eksik';}
@@ -2190,6 +2290,7 @@ function renderPv(){
 function renderAll(){renderTags();progBadge();renderWallet();renderStats();renderPresets();renderInputs();renderSummary(true);renderSwitches();renderRoomUI();renderShop();}
 
 function startPreview(kind,id){
+  if(houseOn)toggleHouse(false);
   pv={kind:kind,id:id};
   if(kind==='items')g3('previewItem',id);
   else if(kind==='rooms')g3('previewRoom',id);
@@ -2201,9 +2302,25 @@ function startPreview(kind,id){
   var r=$('stage').getBoundingClientRect(),topH=document.querySelector('.top').offsetHeight+8;
   if(r.top<topH-4||r.bottom>window.innerHeight+4){try{window.scrollTo({top:Math.max(0,window.pageYOffset+r.top-topH),behavior:'smooth'});}catch(e){window.scrollTo(0,Math.max(0,window.pageYOffset+r.top-topH));}}
 }
+var houseOn=false;
+function toggleHouse(on){
+  if(!G.ok)return;
+  if(on===undefined)on=!houseOn;
+  if(on===houseOn)return;
+  stopTour();
+  if(on){
+    if(pv){pv=null;$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;g3('endPreview',state.room);}
+    houseOn=true;g3('house',true);
+    $('houseBtn').textContent='■ Ev planından çık';$('hint').hidden=false;$('hint').textContent='Bir odaya dokun: o odaya git. Sürükle: evi döndür.';
+  }else{
+    houseOn=false;g3('house',false);
+    $('houseBtn').textContent='🏠 Ev planı';$('hint').textContent=(curTab==='focus'||curTab==='prog')?'Sürükle: odayı döndür. Pabblo\'ya ve eşyalara dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
+  }
+}
 var tour=null;
 function stopTour(){if(tour){clearInterval(tour.t);clearInterval(tour.o);tour=null;}var b=$('tourBtn');if(b)b.textContent='▶ Evi 3D gez';}
 function startTour(){
+  toggleHouse(false);
   if(tour){stopTour();endPreview();return;}
   var i=0,tt=0;tour={};$('tourBtn').textContent='■ Turu durdur';
   function step(){var r=ROOMS[i%ROOMS.length];i++;panelRoom=r.id;startPreview('rooms',r.id);renderRoomUI();tt=0;g3('orbit',0.1);}
@@ -2214,19 +2331,20 @@ function startTour(){
 function endPreview(){
   stopTour();
   if(!pv)return;
-  pv=null;$('pvBar').hidden=true;$('hint').hidden=(run.st==='running');
+  pv=null;$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;$('hint').hidden=(run.st==='running');
   g3('endPreview',state.room);renderShop();
 }
 
 function buy(kind,id){
+  if(houseOn)toggleHouse(false);
   var it=find(kind,id);if(!it||ownsK(kind,id))return;
   if(kind==='items'&&!roomOwned(it.room)){toast('Önce '+find('rooms',it.room).name+' odasını aç.');return;}
   if(state.marbles<it.price){toast('Yeterli bilyen yok. '+(it.price-state.marbles)+' bilye daha lazım.');chime([300]);return;}
   state.marbles-=it.price;
-  if(pv){pv=null;$('pvBar').hidden=true;$('hint').hidden=(run.st==='running');g3('endPreview',state.room);}
+  if(pv){pv=null;$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;$('hint').hidden=(run.st==='running');g3('endPreview',state.room);}
   if(kind==='rooms'){
     state.owned.rooms.push(id);
-    if(FREE[id]&&!owns('items',FREE[id])){state.owned.items.push(FREE[id]);g3('addItem',FREE[id],true);}
+    giveFree(id).forEach(function(fid){g3('addItem',fid,true);});
     if(!owns('walls',it.wall))state.owned.walls.push(it.wall);
     if(!owns('floors',it.floor))state.owned.floors.push(it.floor);
     state.room=id;panelRoom=id;
@@ -2253,12 +2371,12 @@ function pick(kind,id){
   }else if(kind==='skins'){state.skin=id;}
   else if(kind==='acc'){var a=find('acc',id);state.equip[a.slot]=(state.equip[a.slot]===id)?null:id;}
   else if(kind==='seasons'){state.season=(state.season===id)?null:id;}
-  if(pv){pv=null;$('pvBar').hidden=true;$('hint').hidden=(run.st==='running');g3('endPreview',state.room);}
+  if(pv){pv=null;$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;$('hint').hidden=(run.st==='running');g3('endPreview',state.room);}
   g3('refresh');save();chime([660]);renderShop();refreshThumbs();
 }
 function selectRoom(id){
-  stopTour();
-  if(pv){pv=null;$('pvBar').hidden=true;g3('endPreview',state.room);}
+  stopTour();if(houseOn)toggleHouse(false);
+  if(pv){pv=null;$('pvBar').hidden=true;$('pvPrev').hidden=$('pvNext').hidden=true;g3('endPreview',state.room);}
   panelRoom=id;
   if(roomOwned(id)){state.room=id;save();g3('setRoom',id);$('hint').hidden=false;chime([523]);renderRoomUI();renderShop();refreshThumbs();}
   else{renderRoomUI();renderShop();startPreview('rooms',id);}
@@ -2266,7 +2384,7 @@ function selectRoom(id){
 
 function setPanels(mode){$('setup').hidden=(mode!=='idle');$('running').hidden=(mode!=='running');$('result').hidden=(mode!=='result');$('breakCard').hidden=(mode!=='break');}
 function tab(which){
-  var f=which==='focus',h=which==='home',sh=which==='shop',pr=which==='prog',was=curTab;curTab=which;stopTour();
+  var f=which==='focus',h=which==='home',sh=which==='shop',pr=which==='prog',was=curTab;curTab=which;stopTour();if(houseOn&&!h)toggleHouse(false);
   if(pv&&(f||pr||was!==which))endPreview();
   $('tabFocus').setAttribute('aria-selected',String(f));$('tabHome').setAttribute('aria-selected',String(h));$('tabRoom').setAttribute('aria-selected',String(sh));$('tabProg').setAttribute('aria-selected',String(pr));
   $('viewFocus').hidden=!f;$('viewHome').hidden=!h;$('viewRoom').hidden=!sh;$('viewProg').hidden=!pr;
@@ -2383,14 +2501,32 @@ $('roomInfo').addEventListener('click',function(e){
   if(a==='pv')startPreview('rooms',panelRoom);else if(a==='open')buy('rooms',panelRoom);else if(a==='shop')tab('shop');
 });
 $('shopList').addEventListener('click',function(e){
-  var b=e.target.closest('[data-act]');if(!b)return;
+  var b=e.target.closest('[data-act]');
+  if(!b){
+    var li=e.target.closest('li[data-id]');if(!li)return;var rid=li.getAttribute('data-id');
+    if(shopCat==='items'){if(owns('items',rid))g3('focusOn',rid);else startPreview('items',rid);}
+    else startPreview(shopCat,rid);
+    return;
+  }
   var act=b.getAttribute('data-act'),id=b.getAttribute('data-id');
   if(act==='buy')buy(shopCat,id);
   else if(act==='pick')pick(shopCat,id);
   else if(act==='pv')startPreview(shopCat,id);
   else if(act==='show')g3('focusOn',id);
 });
-$('pvBuy').addEventListener('click',function(){if(pv)buy(pv.kind,pv.id);});
+$('pvBuy').addEventListener('click',function(){
+  if(!pv)return;
+  if(ownsK(pv.kind,pv.id)){var k=pv.kind,i=pv.id;pick(k,i);return;}
+  buy(pv.kind,pv.id);
+});
+$('pvPrev').addEventListener('click',function(){pvStep(-1);});
+$('pvNext').addEventListener('click',function(){pvStep(1);});
+$('houseBtn').addEventListener('click',function(){toggleHouse();});
+document.addEventListener('keydown',function(e){
+  if(!pv)return;var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){pvStep(-1);e.preventDefault();}else if(e.key==='ArrowRight'){pvStep(1);e.preventDefault();}
+});
+if(G.ok)G.onHouse=function(id){toggleHouse(false);selectRoom(id);};
 
 $('tabProg').addEventListener('click',function(){tab('prog');});
 $('tagChips').addEventListener('click',function(e){
