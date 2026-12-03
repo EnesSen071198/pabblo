@@ -18,6 +18,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npx cap add android
+      - name: Uygulama ikonu
+        run: pip install pillow && python3 scripts/icons.py
       - run: npx cap sync android
       - name: Debug APK
         working-directory: android

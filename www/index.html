@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .stage{position:relative;border-radius:28px;overflow:hidden;height:clamp(340px,92vw,480px);scroll-margin-top:var(--topH);
   background:linear-gradient(180deg,var(--sk1,#FFF4CF) 0%,var(--sk2,#FFE3EE) 52%,var(--sk3,#E1EAFF) 100%);box-shadow:0 30px 60px -30px var(--shadow),0 0 0 1px rgba(255,255,255,.15) inset}
 @media (min-width:1000px){.stage{height:calc(100vh - 112px);min-height:520px;max-height:900px}}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .hud{position:absolute;left:14px;top:14px;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);padding:9px 18px;border-radius:16px;display:flex;flex-direction:column;line-height:1.1;pointer-events:none}
 .hud b{font-family:var(--font-display);font-size:2rem;font-variant-numeric:tabular-nums}
@@ -249,10 +249,11 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         </div>
         <button type="button" class="pvNav prev" id="pvPrev" aria-label="Önceki seçenek" hidden>&#8249;</button><button type="button" class="pvNav next" id="pvNext" aria-label="Sonraki seçenek" hidden>&#8250;</button>
         <div class="bubble" id="bubble" hidden></div>
-        <div class="hint" id="hint">Sürükle: döndür. Pabblo'ya, eşyalara veya yandaki odaya dokun.</div>
+        <div class="hint" id="hint">Sürükle: döndür · iki parmak: zoom</div>
         <div class="camBtns">
           <button type="button" id="zoomIn" aria-label="Yakınlaştır">+</button>
           <button type="button" id="zoomOut" aria-label="Uzaklaştır">&minus;</button>
+          <button type="button" id="nbBtn" aria-label="Komşu odaları göster veya gizle">Komşular</button>
           <button type="button" id="camReset" aria-label="Kamerayı sıfırla">Sıfırla</button>
         </div>
         <div class="nogl" id="noGL" hidden>3D sahne açılamadı. Tarayıcın WebGL desteklemiyor ya da internet bağlantısı yok. Sayaç ve bilye sistemi yine çalışır.</div>
@@ -2000,8 +2001,8 @@ function init3D(){
   function preset(mode){
     var g=cam.goal;
     if(HOUSE&&HOUSE.on){g.theta=0.28;g.phi=0.92;g.dist=28*cam.fit;g.tx=0;g.ty=0;g.tz=1.0;return;}
-    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=(HOUSE.n?25:19)*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
-    else{g.theta=0.5;g.phi=0.26;g.dist=10.6*cam.fit;g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
+    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=19*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
+    else{g.theta=0.5;g.phi=0.26;g.dist=8.6*cam.fit;g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
   }
   var focusTimer=null;
   function focusGroup(g,hold){
@@ -2194,7 +2195,7 @@ function init3D(){
   function layoutWorld(){
     if(!houseBuilt)buildHouse();
     if(!worldBase){worldBase=box(4*SP+1.6,0.5,2*SP+1.6,'#EDE6FF',0,-0.45,0);scene.add(worldBase);}
-    var cur=V.room,ci=roomIdx(cur),cc=ctr(ci),cx=ci%4,cr=Math.floor(ci/4),solo=!!V.solo,hz=HOUSE.on;
+    var cur=V.room,ci=roomIdx(cur),cc=ctr(ci),cx=ci%4,cr=Math.floor(ci/4),solo=!!V.solo||!!V.hideNb,hz=HOUSE.on;
     worldBase.visible=!solo&&!hz;wLabels.visible=!solo&&!hz;
     if(hz){for(var id in lg)lg[id].forEach(function(g){g.visible=false;});return;}
     worldBase.position.set(2.1-cc.x,-0.45,2.1-cc.z);
@@ -2236,9 +2237,15 @@ function init3D(){
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>6)drag.moved=true;
     cam.goal.theta=clamp(cam.goal.theta-dx*0.007,0.05,1.5);
-    if(drag.type==='mouse')cam.goal.phi=clamp(cam.goal.phi+dy*0.005,0.12,1.15);
+    cam.goal.phi=clamp(cam.goal.phi+dy*(drag.type==='mouse'?0.005:0.006),0.08,1.45);
   });
   cv.addEventListener('pointercancel',function(){drag=null;});
+  cv.addEventListener('wheel',function(e){e.preventDefault();cam.goal.dist=clamp(cam.goal.dist*(1+e.deltaY*0.0012),3.5,HOUSE.on?70:60);},{passive:false});
+  var pinch=null;
+  cv.addEventListener('touchstart',function(e){if(e.touches.length===2){drag=null;pinch={d:tdist(e),z:cam.goal.dist};}},{passive:true});
+  cv.addEventListener('touchmove',function(e){if(pinch&&e.touches.length===2){e.preventDefault();cam.goal.dist=clamp(pinch.z*pinch.d/Math.max(10,tdist(e)),3.5,HOUSE.on?70:60);}},{passive:false});
+  cv.addEventListener('touchend',function(e){if(e.touches.length<2)pinch=null;},{passive:true});
+  function tdist(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);}
   cv.addEventListener('pointerup',function(e){
     var d=drag;drag=null;if(!d)return;
     if(!d.moved&&performance.now()-d.t<600)doPick(e);
@@ -2279,8 +2286,9 @@ function init3D(){
     else if(it){say(it.name+(grpObj&&grpObj.userData.ghost?' (deneme)':''));}
     if(grpObj)wiggles.push({o:grpObj,t:0});
   }
-  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,5,HOUSE.on?70:60);});
-  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,5,HOUSE.on?70:60);});
+  $('zoomIn').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist-1.8,3.5,HOUSE.on?70:60);});
+  $('zoomOut').addEventListener('click',function(){cam.goal.dist=clamp(cam.goal.dist+1.8,3.5,HOUSE.on?70:60);});
+  $('nbBtn').addEventListener('click',function(){V.hideNb=!V.hideNb;$('nbBtn').style.opacity=V.hideNb?'.55':'1';layoutWorld();});
   $('camReset').addEventListener('click',function(){G.holdFocus=false;preset(G.mode);});
 
   /* ---- Döngü ---- */
@@ -2535,7 +2543,7 @@ function toggleHouse(on){
     $('houseBtn').textContent='■ Ev planından çık';$('hint').hidden=false;$('hint').textContent='Bir odaya dokun: o odaya git. Sürükle: evi döndür.';
   }else{
     houseOn=false;g3('house',false);
-    $('houseBtn').textContent='🏠 Ev planı';$('hint').textContent=(curTab==='focus'||curTab==='prog')?'Sürükle: döndür. Pabblo\'ya, eşyalara veya yandaki odaya dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
+    $('houseBtn').textContent='🏠 Ev planı';$('hint').textContent=(curTab==='focus'||curTab==='prog')?'Sürükle: döndür · iki parmak: zoom':'Almadan önce Dene ile her şeyi sahnede gör.';
   }
 }
 var tour=null;
@@ -2616,7 +2624,7 @@ function tab(which){
   $('viewFocus').hidden=!f;$('viewHome').hidden=!h;$('viewRoom').hidden=!sh;$('viewProg').hidden=!pr;
   document.body.classList.toggle('sticky-stage',h||sh);
   g3('setMode',(f||pr)?'focus':'room');
-  $('hint').textContent=(f||pr)?'Sürükle: döndür. Pabblo\'ya, eşyalara veya yandaki odaya dokun.':'Almadan önce Dene ile her şeyi sahnede gör.';
+  $('hint').textContent=(f||pr)?'Sürükle: döndür · iki parmak: zoom':'Almadan önce Dene ile her şeyi sahnede gör.';
   if(was==='focus'||was==='prog'){if(h||sh)panelRoom=state.room;}
   if(h||sh){renderRoomUI();renderShop();}
   if(h)refreshThumbs();
