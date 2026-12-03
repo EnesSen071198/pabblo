@@ -718,7 +718,17 @@ if(state.season&&state.owned.seasons.indexOf(state.season)<0)state.season=null;
 var FREE2={oturma:['l_plant','l_rug']};
 function giveFree(r){var a=[FREE[r]].concat(FREE2[r]||[]);a.forEach(function(id){if(id&&state.owned.items.indexOf(id)<0)state.owned.items.push(id);});return a;}
 state.owned.rooms.forEach(function(r){giveFree(r);});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}pushWidget();}
+var wgT=null;
+function pushWidget(){
+  clearTimeout(wgT);
+  wgT=setTimeout(function(){
+    try{
+      var pl=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloWidget;if(!pl)return;
+      pl.update({json:JSON.stringify({day:todayStr(),min:todayMin(),goal:state.goal.min,streak:streakNow(),marbles:state.marbles})});
+    }catch(e){}
+  },500);
+}
 
 function find(kind,id){var l=LIST[kind];for(var i=0;i<l.length;i++){if(l[i].id===id)return l[i];}return null;}
 function owns(kind,id){return state.owned[kind].indexOf(id)>-1;}
@@ -3446,7 +3456,7 @@ $('shareModal').addEventListener('click',function(e){if(e.target===$('shareModal
 $('autoFitSwitch').addEventListener('click',function(){state.autoFit=!state.autoFit;if(state.autoFit)applyAutoFit();save();g3('refresh');renderAutoFit();renderShop();});
 setInterval(function(){careTick();if(!$('viewFocus').hidden&&run.st!=='running')renderCare();save();},60000);
 if(G.ok)G.onPet=function(){pet(true);};
-setTimeout(function(){careTick();if(state.care.food<20)say('Karnım çok aç...');else if(state.care.joy<25)say('Biraz canım sıkkın, oynayalım mı?');},2500);
+pushWidget();setTimeout(function(){careTick();if(state.care.food<20)say('Karnım çok aç...');else if(state.care.joy<25)say('Biraz canım sıkkın, oynayalım mı?');},2500);
 applyAutoFit();
 
 /* ruh hali: birkaç gün gelmezsen üzülür, gelince sevinir */

@@ -20,6 +20,8 @@ jobs:
       - run: npx cap add android
       - name: Uygulama ikonu
         run: pip install pillow && python3 scripts/icons.py
+      - name: Ana ekran widget'i
+        run: python3 scripts/widget.py
       - run: npx cap sync android
       - name: Debug APK
         working-directory: android
