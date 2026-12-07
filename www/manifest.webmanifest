@@ -1,7 +1,7 @@
 {
   "name": "Pabblo",
   "short_name": "Pabblo",
-  "description": "Odaklan, bilye kazan, Çakıl'ın odasını döşe.",
+  "description": "Odaklan, bilye kazan, Pabblo'nun evini kur.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

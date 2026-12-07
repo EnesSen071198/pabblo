@@ -10,7 +10,9 @@ Image.open('www/icon-192.png').convert('RGBA').resize((160,160),Image.LANCZOS).s
 
 open(f'{jdir}/MainActivity.java','w').write(f'''package {pkg};
 
+import android.content.Context;
 import android.os.Bundle;
+import android.os.PowerManager;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
@@ -18,6 +20,20 @@ public class MainActivity extends BridgeActivity {{
     public void onCreate(Bundle savedInstanceState) {{
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
+    }}
+
+    // Derin Odak: uygulama arka plana gecerken ekran kapali miydi? (kilit = seans bozulmaz)
+    @Override
+    public void onPause() {{
+        boolean screenOff = false;
+        try {{
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            screenOff = pm != null && !pm.isInteractive();
+        }} catch (Exception e) {{}}
+        getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).edit()
+            .putBoolean("pause_screen_off", screenOff)
+            .putLong("pause_at", System.currentTimeMillis()).apply();
+        super.onPause();
     }}
 }}
 ''')
@@ -39,6 +55,15 @@ public class WidgetPlugin extends Plugin {{
             .edit().putString("json", call.getString("json", "{{}}")).apply();
         PabbloWidgetProvider.refreshAll(c);
         call.resolve();
+    }}
+
+    @PluginMethod
+    public void pauseInfo(PluginCall call) {{
+        android.content.SharedPreferences sp = getContext().getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();
+        r.put("screenOff", sp.getBoolean("pause_screen_off", false));
+        r.put("at", sp.getLong("pause_at", 0));
+        call.resolve(r);
     }}
 }}
 ''')
