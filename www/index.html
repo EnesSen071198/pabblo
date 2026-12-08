@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .wallet b{font-family:var(--font-display);font-size:1.2rem}
 .wallet .wl{color:var(--muted);font-size:.8rem}
 .marble{width:22px;height:22px;border-radius:50%;flex:none;display:inline-block;background:radial-gradient(circle at 30% 24%,#fff 0 14%,rgba(255,255,255,0) 30%),radial-gradient(circle at 70% 78%,rgba(255,255,255,.6) 0 14%,rgba(255,255,255,0) 45%),conic-gradient(from 210deg,#FFE08A,#FFB3D4,#C9B8FF,#9BE3FF,#9CF5D8,#FFE08A);box-shadow:inset 0 -2px 4px rgba(150,120,220,.25),0 2px 4px rgba(150,130,220,.35)}
-.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--surface);padding:4px;border-radius:16px;border:1px solid var(--line)}
+.tabs{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);padding:4px;border-radius:16px;border:1px solid var(--line)}
 .tabs button{border:0;background:transparent;padding:10px 8px;border-radius:12px;font-weight:800;color:var(--muted);font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button svg{width:18px;height:18px;flex:none}
 .tabs button[aria-selected="true"]{background:var(--sel);color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -87,6 +87,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .pvNav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:68px;border:0;border-radius:16px;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-size:2.2rem;line-height:1;font-weight:800;z-index:4;padding:0 0 4px;cursor:pointer;box-shadow:0 4px 14px rgba(60,60,140,.18)}
 .pvNav.prev{left:10px}.pvNav.next{right:10px}.pvNav:active{transform:translateY(-50%) scale(.94)}
 .camBtns{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+#stageBig{display:none}
+@media (max-width:999px){body.sticky-stage #stageBig{display:inline-block}}
 .camBtns button{min-width:40px;height:40px;border-radius:12px;border:0;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-weight:800;padding:0 12px}
 .hint{position:absolute;left:16px;bottom:18px;max-width:calc(100% - 220px);font-size:.78rem;font-weight:800;color:var(--fg);pointer-events:none}
 @media(max-width:560px){.hint{display:none}}
@@ -223,6 +225,17 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
   body.sticky-stage .stage{height:clamp(230px,36vh,330px)}
 }
 
+/* v10: odak önce. Telefonda Odak sekmesinde sahne küçük, seans sürerken büyük; Ev sekmesinde büyük */
+.btn.big-cta{font-size:1.3rem;padding:20px;letter-spacing:.01em}
+@media (max-width:999px){
+  body.tab-focus:not(.focusing) .stage{height:clamp(190px,30vh,280px)}
+  body.focusing .stage{height:clamp(320px,56vh,560px)}
+  body.sticky-stage .stage{height:clamp(190px,31vh,270px)}
+  body.sticky-stage.stage-big .stage{height:clamp(320px,62vh,600px)}
+}
+body.focusing #goalCard,body.focusing #statsCard,body.focusing #helpCard{display:none}
+body.focusing .camBtns,body.focusing .hint{display:none}
+
 /* sadelestirme */
 .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;color:var(--fg);padding:2px 0;min-height:32px}
 .fold>summary::-webkit-details-marker{display:none}
@@ -255,8 +268,8 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="9" ry="2" fill="#D9D0FF"/><circle cx="16" cy="17" r="11" fill="#8FEA5A"/><ellipse cx="12" cy="12" rx="4" ry="2.6" fill="#D6FFB0" opacity=".85"/><path d="M16 6.5V3.5" stroke="#2DBE60" stroke-width="2" stroke-linecap="round"/><path d="M16 5.5c-3-2.6-6-1.4-6.5-.2 2.6 1.6 5 .8 6.5.2zM16 5.5c3-2.6 6-1.4 6.5-.2-2.6 1.6-5 .8-6.5.2z" fill="#2DBE60"/><circle cx="12" cy="17.5" r="1.9" fill="#3A3F8F"/><circle cx="20" cy="17.5" r="1.9" fill="#3A3F8F"/><circle cx="12.6" cy="16.9" r=".6" fill="#fff"/><circle cx="20.6" cy="16.9" r=".6" fill="#fff"/><path d="M13.2 21.4q2.8 2.2 5.6 0" stroke="#3A3F8F" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="9.3" cy="20.6" r="1.7" fill="#FFB3D1" opacity=".8"/><circle cx="22.7" cy="20.6" r="1.7" fill="#FFB3D1" opacity=".8"/></svg></span><span class="bt"><b>Pabblo</b><small>Focus Home</small></span></div>
     <div class="tabs" role="tablist" aria-label="Bölümler">
       <button type="button" role="tab" id="tabFocus" aria-selected="true" aria-controls="viewFocus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>Odak</button>
-      <button type="button" role="tab" id="tabRoom" aria-selected="false" aria-controls="viewRoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13h-15zM9 7a3 3 0 0 1 6 0"/></svg>Mağaza</button>
-      <button type="button" role="tab" id="tabHome" aria-selected="false" aria-controls="viewHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Odalar</button>
+      <button type="button" role="tab" id="tabRoom" aria-selected="false" aria-controls="viewRoom" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13h-15zM9 7a3 3 0 0 1 6 0"/></svg>Mağaza</button>
+      <button type="button" role="tab" id="tabHome" aria-selected="false" aria-controls="viewHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ev</button>
       <button type="button" role="tab" id="tabProg" aria-selected="false" aria-controls="viewProg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İlerleme</button>
     </div>
     <div class="wallet" aria-label="Bilye sayısı"><span class="marble" aria-hidden="true"></span><b id="wallet">0</b><span class="wl">bilye</span></div>
@@ -266,7 +279,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
     <div class="col stageCol">
       <div class="stage" id="stage">
         <canvas id="cv" role="img" aria-label="Pabblo'nun üç boyutlu evi. Sürükleyerek döndürebilirsin." tabindex="0"></canvas>
-        <div class="hud" id="hud" hidden><b id="hudTime">25:00</b><span>Pabblo örgü örüyor</span></div>
+        <div class="hud" id="hud" hidden><b id="hudTime">25:00</b><span>Pabblo örgü örüyor</span><span id="hudGoal"></span></div>
         <div class="pv" id="pvBar" hidden>
           <div class="pvTxt"><b id="pvName"></b><span id="pvSub"></span></div>
           <div class="pvBtns"><button type="button" id="pvBuy" class="buy">Satın al</button><button type="button" id="pvClose">Kapat</button></div>
@@ -279,6 +292,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
           <button type="button" id="zoomOut" aria-label="Uzaklaştır">&minus;</button>
           <button type="button" id="nbBtn" aria-label="Komşu odaları göster veya gizle">Komşular</button>
           <button type="button" id="camReset" aria-label="Kamerayı sıfırla">Sıfırla</button>
+          <button type="button" id="stageBig" aria-label="Sahneyi büyüt" aria-pressed="false">⤢</button>
         </div>
         <div class="nogl" id="noGL" hidden>3D sahne açılamadı. Tarayıcın WebGL desteklemiyor ya da internet bağlantısı yok. Sayaç ve bilye sistemi yine çalışır.</div>
       </div>
@@ -286,48 +300,38 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
 
     <div class="col">
       <section id="viewFocus" role="tabpanel" aria-labelledby="tabFocus" class="stack">
-        <div class="card stack" id="goalCard">
-          <div class="row2"><div class="eyebrow">Günlük hedef</div><span id="goalTxt"></span></div>
-          <div class="bar"><i id="goalBar"></i></div>
-          <details class="fold in"><summary>Hedefi değiştir</summary>
-          <div class="chips" id="goalChips" role="radiogroup" aria-label="Günlük hedef"></div>
-          <div class="brk"><button type="button" class="btn ghost sm" id="goalMinus" aria-label="Hedefi 15 dakika azalt">−15 dk</button><button type="button" class="btn ghost sm" id="goalPlus" aria-label="Hedefi 15 dakika artır">+15 dk</button></div>
-          <small id="goalSub" style="color:var(--muted)"></small>
-          </details>
-          <div class="pomoBanner" id="pomoBanner" hidden><span id="pomoBannerTxt"></span><button type="button" class="btn ghost sm" id="pomoCancel">Döngüyü durdur</button></div>
-        </div>
         <div class="card stack" id="setup">
           <div>
-            <div class="eyebrow">Süre seç</div>
+            <div class="eyebrow">Ne kadar odaklanacaksın?</div>
             <div class="chips" role="radiogroup" aria-label="Hazır süreler" id="presets"></div>
           </div>
+          <button class="btn big-cta" id="startBtn" type="button">Odaklan</button>
+          <div class="summary" id="summary"></div>
+          <div>
+            <div class="eyebrow">Konu</div>
+            <div class="chips" id="tagChips" role="radiogroup" aria-label="Konu"></div>
+          </div>
           <details class="fold in">
-            <summary>Özel süre yaz</summary>
+            <summary>Özel süre veya yeni konu</summary>
             <div class="timeIn">
               <label for="inH">Saat<input id="inH" type="number" inputmode="numeric" min="0" max="12" step="1" value="0"></label>
               <span class="sep" aria-hidden="true">:</span>
               <label for="inM">Dakika<input id="inM" type="number" inputmode="numeric" min="0" max="59" step="1" value="25"></label>
             </div>
-          </details>
-          <div>
-            <div class="eyebrow">Konu</div>
-            <div class="chips" id="tagChips" role="radiogroup" aria-label="Konu"></div>
             <div class="tagAdd"><input id="tagIn" maxlength="20" placeholder="Kendi konunu yaz (örn. ALES)" aria-label="Yeni konu"><button type="button" class="btn ghost sm" id="tagAddBtn">Ekle</button></div>
-          </div>
-          <div class="summary" id="summary"></div>
-          <details class="fold in"><summary>Seans ayarları</summary>
+          </details>
+          <details class="fold in"><summary>Seans ayarları ve mola</summary>
           <div class="stack">
           <button class="switch" id="deepSwitch" type="button" role="switch" aria-checked="true">
             <span class="knob"></span>
-            <span><b>Derin Odak</b><small>Bu sekmeden 5 saniyeden uzun ayrılırsan Pabblo üzülür ve seans biter.</small></span>
+            <span><b>Derin Odak</b><small>Seans sürerken başka uygulamaya geçip 5 saniyeden uzun kalırsan Pabblo üzülür ve seans biter. Ekranı kilitlemek sorun değil.</small></span>
           </button>
           <button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="true">
             <span class="knob"></span>
             <span><b>Ses</b><small>Bilye ve seans sonu için kısa sesler.</small></span>
           </button>
-          </div></details>
-          <button class="btn" id="startBtn" type="button">Odaklan</button>
           <div class="brk"><button type="button" class="btn ghost sm" data-brk="300">5 dk mola</button><button type="button" class="btn ghost sm" data-brk="600">10 dk mola</button><button type="button" class="btn ghost sm" data-brk="900">15 dk mola</button></div>
+          </div></details>
         </div>
 
         <div class="card stack" id="breakCard" hidden>
@@ -354,12 +358,22 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
 
         <div class="card stack" id="result" hidden>
           <div class="msg" id="resultMsg"></div>
-          <button class="btn" id="toRoomBtn" type="button" hidden>Mağazaya git</button>
+          <button class="btn" id="toRoomBtn" type="button" hidden>Bilyelerini harca</button>
           <button class="btn ghost" id="againBtn" type="button">Yeni seans</button>
           <button class="btn ghost" id="shareBtn" type="button" hidden>Başarını paylaş</button>
           <div class="brk" id="brkAfterRow"><button type="button" class="btn ghost sm" data-brk="300">5 dk mola</button><button type="button" class="btn ghost sm" data-brk="600">10 dk mola</button><button type="button" class="btn ghost sm" data-brk="900">15 dk mola</button></div>
         </div>
 
+        <div class="card stack" id="goalCard">
+          <div class="row2"><div class="eyebrow">Günlük hedef</div><span id="goalTxt"></span></div>
+          <div class="bar"><i id="goalBar"></i></div>
+          <details class="fold in"><summary>Hedefi değiştir</summary>
+          <div class="chips" id="goalChips" role="radiogroup" aria-label="Günlük hedef"></div>
+          <div class="brk"><button type="button" class="btn ghost sm" id="goalMinus" aria-label="Hedefi 15 dakika azalt">−15 dk</button><button type="button" class="btn ghost sm" id="goalPlus" aria-label="Hedefi 15 dakika artır">+15 dk</button></div>
+          <small id="goalSub" style="color:var(--muted)"></small>
+          </details>
+          <div class="pomoBanner" id="pomoBanner" hidden><span id="pomoBannerTxt"></span><button type="button" class="btn ghost sm" id="pomoCancel">Döngüyü durdur</button></div>
+        </div>
         <div id="extras" class="stack">
         <details class="card fold" id="pomoCard"><summary>Pomodoro döngüsü</summary><div class="stack" style="margin-top:10px">
           <button class="switch" id="pomoSwitch" type="button" role="switch" aria-checked="false"><span class="knob"></span><span><b>Pomodoro döngüsü</b><small id="pomoSub"></small></span></button>
@@ -386,7 +400,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         </div></details>
         </div>
 
-        <div class="card">
+        <div class="card" id="statsCard">
           <div class="eyebrow">Toplam</div>
           <div class="stats">
             <div><b id="stSessions">0</b><span>seans</span></div>
@@ -395,7 +409,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="helpCard">
           <details>
             <summary>Nasıl çalışıyor?</summary>
             <ul>
@@ -403,13 +417,13 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
               <li>Her 5 dakikalık odak 3 bilye eder. 25 dakika ve üstü seanslara %50, 1 saat ve üstüne %100 bonus eklenir.</li>
               <li>Günün ilk seansı +10 bilye verir. Her seans en az 5 dakikadır.</li>
               <li>Seansı bitirirsen bilyeler cüzdanına geçer. Yarıda bırakırsan hepsi kaybolur.</li>
-              <li>Mağaza sekmesinde eşya, duvar, zemin, Pabblo'nun rengi ve aksesuar alırsın.</li>
+              <li>Ev sekmesinde odaları gezer, mağazadan eşya, duvar, zemin, Pabblo'nun rengi ve aksesuar alırsın.</li>
               <li>Pabblo 2 odayla başlar: kendi odası ve oturma odası. Mutfak, banyo ve garaj kilitlidir, açmak pahalıdır ama Gez ile içlerine bakabilirsin.</li>
               <li>Alamadığın her şeyin yanındaki Dene düğmesi onu sahnede gösterir.</li>
               <li>Üst üste her gün odaklanırsan seri bonusu büyür. İlerleme sekmesinde günlük görevler, haftalık grafik, konulara göre süre ve başarımlar var.</li>
               <li>Seansa bir konu seç (KPSS, İngilizce...). Mola düğmesiyle Pabblo'ya dans ettir. Birkaç gün gelmezsen Pabblo üzülür.</li>
-              <li>Mağaza'daki Mevsim bölümünden kış, yaz, bahar ya da sonbahar teması alabilirsin.</li>
-              <li>Gerçek telefon uygulaması diğer uygulamaları engeller. Web sayfası bunu yapamaz, burada Derin Odak sekme takibiyle çalışır.</li>
+              <li>Mağazadaki Mevsim bölümünden kış, yaz, bahar ya da sonbahar teması alabilirsin.</li>
+              <li>Derin Odak açıkken başka uygulamaya geçip 5 saniyeden uzun kalırsan seans biter. Telefonun ekranını kilitlemek seansı bozmaz. Uygulama kapansa bile seans kaldığı yerden sayılır.</li>
             </ul>
           </details>
         </div>
@@ -445,7 +459,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
       <section id="viewRoom" role="tabpanel" aria-labelledby="tabRoom" class="stack" hidden>
         <div class="card stack">
           <div>
-            <div class="eyebrow">Hangi oda için alışveriş?</div>
+            <div class="eyebrow">Mağaza · hangi oda için?</div>
             <div class="chips" id="shopRooms" aria-label="Oda seç"></div>
           </div>
           <div class="chips" role="tablist" aria-label="Mağaza bölümleri" id="cats">
@@ -727,6 +741,8 @@ try{
     ['tag','lastSession','season'].forEach(function(k){if(typeof p[k]==='string')state[k]=p[k];});
     ['goal','care','pomo','amb'].forEach(function(k){if(p[k]&&typeof p[k]==='object'&&!Array.isArray(p[k])){var m={};for(var a in state[k])m[a]=state[k][a];for(var b in p[k])m[b]=p[k][b];state[k]=m;}});
     if(typeof p.autoFit==='boolean')state.autoFit=p.autoFit;
+    if(Array.isArray(p.stored))state.stored=p.stored.filter(function(x){return typeof x==='string';});
+    if(p.active&&typeof p.active==='object'&&p.active.end>0&&p.active.total>=300)state.active=p.active;
     ['breaks','qdone'].forEach(function(k){if(typeof p[k]==='number')state[k]=p[k];});
     if(p.equip&&typeof p.equip==='object')state.equip={head:p.equip.head||null,face:p.equip.face||null,neck:p.equip.neck||null};
     if(!p.v5){if(state.owned.rooms.indexOf('oturma')<0)state.owned.rooms.push('oturma');if(state.owned.walls.indexOf('coral')<0)state.owned.walls.push('coral');if(state.owned.floors.indexOf('darkwood')<0)state.owned.floors.push('darkwood');}
@@ -735,6 +751,7 @@ try{
 }catch(e){}
 if(!(state.dur>=300))state.dur=1500;
 if(!state.care.t)state.care.t=Date.now();
+if(!Array.isArray(state.stored))state.stored=[];
 state.pomo.cur=0;
 ROOMS.forEach(function(r){if(!state.look[r.id])state.look[r.id]={wall:r.wall,floor:r.floor};});
 if(state.owned.rooms.indexOf('oda')<0)state.owned.rooms.push('oda');
@@ -2038,8 +2055,8 @@ function init3D(){
   function preset(mode){
     var g=cam.goal;
     if(HOUSE&&HOUSE.on){g.theta=0.12;g.phi=1.12;g.dist=40*cam.fit;g.tx=0.5;g.ty=0;g.tz=1.4;return;}
-    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=19*cam.fit;g.tx=1.7;g.ty=1.9;g.tz=1.7;}
-    else{g.theta=0.5;g.phi=0.26;g.dist=8.6*cam.fit;g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
+    if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=19*Math.min(cam.fit,1.25);g.tx=1.7;g.ty=1.9;g.tz=1.7;}
+    else{g.theta=0.5;g.phi=0.26;g.dist=8.6*Math.min(cam.fit,1.15);g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
   }
   var focusTimer=null;
   function focusGroup(g,hold){
@@ -2114,10 +2131,14 @@ function init3D(){
   /* ---- Oda küçük resimleri: 3D sahneden anlık görüntü ---- */
   function snapshot(id){
     try{
+      var keepA=null,keepS=null;
       var prevRoom=V.room,own=owns('rooms',id),pr=renderer.getPixelRatio(),sz=renderer.getSize(new T.Vector2());
       var W=480,H=360,oa=camera.aspect,gx=C.g.position.x,gz=C.g.position.z,here=(id===state.room);
       clearGhosts();V.noShift=true;V.solo=true;showRoom(id);
       if(!own){ITEMS.forEach(function(it){if(it.room===id){var g=addGhost(it,0);g.scale.setScalar(1);}});}
+      /* yeni alınan eşyanın büyüme animasyonunu silme: yoksa eşya görünmez (ölçek 0.01) kalıyordu */
+      keepA=anims.filter(function(a){return !a.o.userData.ghost;});keepS=keepA.map(function(a){return a.o.scale.x;});
+      keepA.forEach(function(a){a.o.scale.setScalar(1);});
       anims.length=0;
       C.g.visible=here;if(here){C.g.position.set(C.tx,0,C.tz);}
       snow.visible=false;
@@ -2133,8 +2154,9 @@ function init3D(){
       clearGhosts();C.g.visible=true;C.g.position.set(gx,0,gz);
       renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);camera.aspect=oa;camera.updateProjectionMatrix();
       showRoom(prevRoom);V.noShift=false;V.solo=false;layoutWorld();
+      keepA.forEach(function(a,i){a.o.scale.setScalar(keepS[i]);anims.push(a);});
       return url;
-    }catch(e){V.noShift=false;V.solo=false;return null;}
+    }catch(e){V.noShift=false;V.solo=false;if(keepA)keepA.forEach(function(a){a.o.scale.setScalar(1);});return null;}
   }
 
   /* ---- Ev planı: tüm odalar yan yana, koridorlarla bağlı ---- */
@@ -2385,6 +2407,12 @@ function init3D(){
   /* ---- Dışarıya açılan arayüz ---- */
   G.setMood=setMood;
   G.addItem=addItem;
+  G.removeItem=function(id){
+    var g=furn[id];if(!g)return;
+    if(g.parent)g.parent.remove(g);delete furn[id];
+    var k=UPD.indexOf(g);if(k>=0)UPD.splice(k,1);
+    for(var j=anims.length-1;j>=0;j--){if(anims[j].o===g)anims.splice(j,1);}
+  };
   G.setRoom=showRoom;
   G.refresh=applyLook;
   G.focusOn=function(id){var o=furn[id]||ghosts[id];if(o)focusGroup(o,false);};
@@ -2466,6 +2494,7 @@ function selectedK(kind,id){
   return false;
 }
 function priceHtml(it,own){
+  if(own&&state.stored&&state.stored.indexOf(it.id)>=0)return '<span class="price" style="color:var(--muted)">Depoda</span>';
   return own?'<span class="price" style="color:var(--good)">Sende</span>':'<span class="price"><span class="marble" aria-hidden="true"></span>'+it.price+'</span>';
 }
 function buyBtn(kind,it){
@@ -2481,7 +2510,9 @@ function renderShop(){
     var own=ownsK(shopCat,it.id),sel=selectedK(shopCat,it.id),btns;
     var pvBtn='<button type="button" class="pvb" data-act="pv" data-id="'+it.id+'">Dene</button>';
     if(shopCat==='items'){
-      btns=own?'<button type="button" data-act="show" data-id="'+it.id+'">Göster</button>':pvBtn+buyBtn('items',it);
+      var away=own&&state.stored.indexOf(it.id)>=0;
+      btns=!own?pvBtn+buyBtn('items',it):away?'<button type="button" data-act="place" data-id="'+it.id+'">Yerleştir</button>':
+        '<button type="button" data-act="show" data-id="'+it.id+'">Göster</button><button type="button" class="pvb" data-act="store" data-id="'+it.id+'">Kaldır</button>';
     }else if(shopCat==='acc'||shopCat==='seasons'||shopCat==='outfits'){
       btns=own?'<button type="button" data-act="pick" data-id="'+it.id+'">'+(shopCat==='seasons'?(sel?'Kapat':'Aç'):(shopCat==='outfits'?(sel?'Çıkar':'Giy'):(sel?'Çıkar':'Tak')))+'</button>':pvBtn+buyBtn(shopCat,it);
     }else{
@@ -2658,11 +2689,12 @@ function selectRoom(id){
 
 function setPanels(mode){if($('extras'))$('extras').hidden=(mode==='running');$('setup').hidden=(mode!=='idle');$('running').hidden=(mode!=='running');$('result').hidden=(mode!=='result');$('breakCard').hidden=(mode!=='break');}
 function tab(which){
-  var f=which==='focus',h=which==='home',sh=which==='shop',pr=which==='prog',was=curTab;curTab=which;stopTour();if(houseOn&&!h)toggleHouse(false);
+  var toShop=(which==='shop');if(toShop)which='home';
+  var f=which==='focus',h=which==='home',sh=h,pr=which==='prog',was=curTab;curTab=which;stopTour();if(houseOn&&!h)toggleHouse(false);
   if(pv&&(f||pr||was!==which))endPreview();
   $('tabFocus').setAttribute('aria-selected',String(f));$('tabHome').setAttribute('aria-selected',String(h));$('tabRoom').setAttribute('aria-selected',String(sh));$('tabProg').setAttribute('aria-selected',String(pr));
   $('viewFocus').hidden=!f;$('viewHome').hidden=!h;$('viewRoom').hidden=!sh;$('viewProg').hidden=!pr;
-  document.body.classList.toggle('sticky-stage',h||sh);
+  document.body.classList.toggle('sticky-stage',h||sh);document.body.classList.toggle('tab-focus',f);
   g3('setMode',(f||pr)?'focus':'room');
   $('hint').textContent=(f||pr)?'Sürükle: döndür · iki parmak: zoom':'Almadan önce Dene ile her şeyi sahnede gör.';
   if(was==='focus'||was==='prog'){if(h||sh)panelRoom=state.room;}
@@ -2671,6 +2703,7 @@ function tab(which){
   if(f){renderGoal();renderCare();renderPomo();}
   if(sh)renderAutoFit();
   if(pr){checkAch();renderProg();}
+  if(toShop){var sl=$('viewRoom');setTimeout(function(){try{sl.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);}
 }
 
 /* seans */
@@ -2678,33 +2711,46 @@ function tick(){
   var left=Math.max(0,run.end-Date.now()),el=run.total-left/1000,frac=clamp(el/run.total,0,1);
   var t=fmt(left/1000);$('clock').textContent=t;$('hudTime').textContent=t;
   $('prog').style.width=(frac*100)+'%';g3('setScarf',frac);
+  if(state.goal&&state.goal.min){var dm=todayMin()+Math.floor(el/60);$('hudGoal').textContent='Bugün '+fmtMin(Math.min(dm,9999))+' / '+fmtMin(state.goal.min);}
   var due=Math.min(run.blocksTotal,Math.floor(el/run.interval));
   while(run.dropped<due){run.dropped++;for(var i=0;i<run.perBlock;i++)g3('spawn',true,i*0.1);chime([988]);}
   $('liveMarbles').textContent=run.dropped*run.perBlock;
   if(run.dropped<run.blocksTotal){
     var nx=run.interval-(el%run.interval);$('nextLine').textContent='Sonraki bilyelere '+fmt(nx)+' var.'+(run.info.mult>1?' Bonus seans sonunda eklenir.':'');
   }else{$('nextLine').textContent=run.blocksTotal>0?'Tüm bilyeler düştü'+(run.info.mult>1?', bonus seans sonunda eklenir.':'.'):'Bu seans bilye vermez, yine de odaklan.';}
-  if(left<=0)finish();
+  if(left<=0&&!(state.active&&state.active.hiddenAt))finish();
 }
 function start(){
-  if(state.dur<300)return;
+  if(state.dur<300||run.st==='running')return;
   pomoOnStart();
   if(brk)endBreak(false);
   if(pv)endPreview();
   chime([523,659]);
-  run.st='running';run.total=state.dur;run.end=Date.now()+state.dur*1000;run.dropped=0;
-  run.info=earnInfo(state.dur);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
-  $('liveTotal').textContent=run.info.base;$('liveMarbles').textContent=0;
-  $('confirmRow').hidden=true;$('giveUpRow').hidden=false;
-  setPanels('running');$('hud').hidden=false;$('hint').hidden=true;
-  g3('setMood','focus');g3('setScarf',0);
-  tick();clearInterval(run.timer);run.timer=setInterval(tick,250);
+  var end=Date.now()+state.dur*1000;
+  state.active={end:end,total:state.dur,tag:state.tag,away:0};save();
+  beginRun(state.dur,end,false);
   startHooks();
 }
+/* seansı başlat ya da uygulama yeniden açıldığında kaldığı yerden sürdür */
+function beginRun(total,end,resumed){
+  if(curTab!=='focus')tab('focus');
+  run.st='running';run.total=total;run.end=end;
+  run.info=earnInfo(total);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
+  var el=total-Math.max(0,end-Date.now())/1000;
+  run.dropped=resumed?Math.min(run.blocksTotal,Math.floor(Math.max(0,el)/run.interval)):0;
+  $('liveTotal').textContent=run.info.base;$('liveMarbles').textContent=run.dropped*run.perBlock;
+  $('confirmRow').hidden=true;$('giveUpRow').hidden=false;
+  setPanels('running');$('hud').hidden=false;$('hint').hidden=true;
+  document.body.classList.add('focusing');
+  g3('setMode','focus');g3('setMood','focus');g3('setScarf',0);
+  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+  tick();clearInterval(run.timer);run.timer=setInterval(tick,250);
+}
+function clearActive(){if(state.active){delete state.active;}document.body.classList.remove('focusing');}
 function stopTimers(){clearInterval(run.timer);clearTimeout(run.hideTimer);}
 function finish(){
   if(run.st!=='running')return;
-  stopTimers();run.st='done';
+  stopTimers();run.st='done';clearActive();
   var gain=run.info.total,mins=Math.round(run.total/60),today=todayStr(),dailyGot=false,sb=0,n=streakNext(),qBefore=claimableCount();
   if(state.lastBonus!==today){gain+=DAILY_BONUS;dailyGot=true;state.lastBonus=today;sb=streakBonusFor(n);gain+=sb;}
   state.streak.n=n;state.streak.last=today;state.streak.best=Math.max(state.streak.best||0,n);
@@ -2734,7 +2780,7 @@ function finish(){
 }
 function fail(why){
   if(run.st!=='running')return;
-  stopTimers();run.st='failed';
+  stopTimers();run.st='failed';clearActive();save();
   g3('setMood','sad');g3('clearMarbles');chime([330,247]);
   $('resultMsg').innerHTML='<h3>Pabblo üzüldü</h3><p>'+(why==='tab'?'Sekmeden 5 saniyeden uzun ayrıldın.':'Seansı yarıda bıraktın.')+' Bu seanstan bilye kazanmadın.</p>';
   $('toRoomBtn').hidden=true;$('brkAfterRow').hidden=true;setPanels('result');$('hud').hidden=true;
@@ -2742,12 +2788,36 @@ function fail(why){
 }
 function resetSession(){run.st='idle';g3('setMood','idle');g3('clearMarbles');setPanels('idle');$('hud').hidden=true;$('hint').hidden=!!pv;}
 
-document.addEventListener('visibilitychange',function(){
-  if(run.st!=='running'||!state.deep)return;
-  clearTimeout(run.hideTimer);
-  if(document.hidden){run.hideTimer=setTimeout(function(){if(document.hidden)fail('tab');},5000);}
-  else if(Date.now()>=run.end){finish();}
-});
+/* Derin Odak: başka uygulamaya geçip 5 sn'den uzun kalırsan seans biter.
+   Ekran kilitlenince (telefonu bırakıp çalışınca) seans bozulmaz. Karar geri dönüşte verilir. */
+function widgetPl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloWidget;}
+function pauseInfo(){
+  var pl=widgetPl();
+  if(!pl||!pl.pauseInfo)return Promise.resolve(null);
+  return pl.pauseInfo().catch(function(){return null;});
+}
+function onHide(){
+  if(run.st!=='running'||!state.active)return;
+  if(!state.active.hiddenAt){state.active.hiddenAt=Date.now();save();}
+}
+function onShow(){
+  if(run.st!=='running'||!state.active)return;
+  var since=state.active.hiddenAt;delete state.active.hiddenAt;save();
+  judgeAway(since,Date.now());
+}
+function judgeAway(since,back){
+  if(!since){if(Date.now()>=run.end)finish();else tick();return;}
+  var away=back-since;
+  pauseInfo().then(function(pi){
+    if(run.st!=='running')return;
+    var locked=!!(pi&&pi.screenOff&&Math.abs((pi.at||0)-since)<15000);
+    if(state.deep&&away>5000&&!locked&&since<run.end){fail('tab');return;}
+    if(Date.now()>=run.end)finish();else tick();
+  });
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)onHide();else onShow();});
+document.addEventListener('pause',onHide);
+document.addEventListener('resume',onShow);
 
 /* olaylar */
 $('presets').addEventListener('click',function(e){
@@ -2767,6 +2837,11 @@ $('confirmBtn').addEventListener('click',function(){fail('manual');});
 $('againBtn').addEventListener('click',resetSession);
 $('toRoomBtn').addEventListener('click',function(){resetSession();tab('shop');});
 $('tabFocus').addEventListener('click',function(){tab('focus');});
+/* Ev sekmesi: sahne varsayılan küçük, eşya listesi rahat görünür; ⤢ ile büyür */
+$('stageBig').addEventListener('click',function(){
+  var on=!document.body.classList.contains('stage-big');document.body.classList.toggle('stage-big',on);
+  this.setAttribute('aria-pressed',String(on));this.textContent=on?'⤡':'⤢';this.setAttribute('aria-label',on?'Sahneyi küçült':'Sahneyi büyüt');
+});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
 $('tabHome').addEventListener('click',function(){tab('home');});
 $('shopRooms').addEventListener('click',function(e){var b=e.target.closest('[data-sroom]');if(!b)return;selectRoom(b.getAttribute('data-sroom'));});
@@ -2790,7 +2865,7 @@ $('shopList').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');
   if(!b){
     var li=e.target.closest('li[data-id]');if(!li)return;var rid=li.getAttribute('data-id');
-    if(shopCat==='items'){if(owns('items',rid))g3('focusOn',rid);else startPreview('items',rid);}
+    if(shopCat==='items'){if(owns('items',rid)){if(state.stored.indexOf(rid)<0)g3('focusOn',rid);}else startPreview('items',rid);}
     else startPreview(shopCat,rid);
     return;
   }
@@ -2799,7 +2874,17 @@ $('shopList').addEventListener('click',function(e){
   else if(act==='pick')pick(shopCat,id);
   else if(act==='pv')startPreview(shopCat,id);
   else if(act==='show')g3('focusOn',id);
+  else if(act==='store')storeItem(id,true);
+  else if(act==='place')storeItem(id,false);
 });
+/* eşyayı odadan kaldır (depoya koy) ya da geri yerleştir. Satılmaz, sende kalır. */
+function storeItem(id,away){
+  var it=find('items',id);if(!it||!owns('items',id))return;
+  var i=state.stored.indexOf(id);
+  if(away){if(i<0)state.stored.push(id);g3('removeItem',id);toast(it.name+' depoya kaldırıldı. İstediğin zaman geri yerleştirebilirsin.');chime([440,330]);}
+  else{if(i>=0)state.stored.splice(i,1);g3('addItem',id,true);g3('focusOn',id);toast(it.name+' yerine kondu.');chime([660,880]);}
+  save();renderShop();setTimeout(refreshThumbs,1200);
+}
 $('pvBuy').addEventListener('click',function(){
   if(!pv)return;
   if(ownsK(pv.kind,pv.id)){var k=pv.kind,i=pv.id;pick(k,i);return;}
@@ -3502,9 +3587,18 @@ function moodOnLoad(){
 /* başlangıç */
 function setTopH(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--topH',t.offsetHeight+'px');}
 setTopH();window.addEventListener('resize',setTopH);
-state.owned.items.forEach(function(id){g3('addItem',id,false);});
+document.body.classList.add('tab-focus');
+state.owned.items.forEach(function(id){if(state.stored.indexOf(id)<0)g3('addItem',id,false);});
 g3('refresh');
-renderAll();setPanels('idle');checkAch();applyReminder();moodOnLoad();
+renderAll();setPanels('idle');checkAch();applyReminder();
+if(state.active){
+  /* uygulama seans sırasında kapanmış: kaldığı yerden sürdür ya da bitmişse bilyeleri ver */
+  var act=state.active,hid=act.hiddenAt;
+  if(act.tag&&state.tags.indexOf(act.tag)>=0)state.tag=act.tag;
+  beginRun(act.total,act.end,true);
+  delete act.hiddenAt;save();
+  judgeAway(hid,Date.now());
+}else{moodOnLoad();}
 })();
 </script>
 
