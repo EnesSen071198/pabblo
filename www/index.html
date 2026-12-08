@@ -87,6 +87,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .pvNav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:68px;border:0;border-radius:16px;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-size:2.2rem;line-height:1;font-weight:800;z-index:4;padding:0 0 4px;cursor:pointer;box-shadow:0 4px 14px rgba(60,60,140,.18)}
 .pvNav.prev{left:10px}.pvNav.next{right:10px}.pvNav:active{transform:translateY(-50%) scale(.94)}
 .camBtns{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+#stageBig{display:none}
+@media (max-width:999px){body.sticky-stage #stageBig{display:inline-block}}
 .camBtns button{min-width:40px;height:40px;border-radius:12px;border:0;background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--fg);font-weight:800;padding:0 12px}
 .hint{position:absolute;left:16px;bottom:18px;max-width:calc(100% - 220px);font-size:.78rem;font-weight:800;color:var(--fg);pointer-events:none}
 @media(max-width:560px){.hint{display:none}}
@@ -228,7 +230,8 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
 @media (max-width:999px){
   body.tab-focus:not(.focusing) .stage{height:clamp(190px,30vh,280px)}
   body.focusing .stage{height:clamp(320px,56vh,560px)}
-  body.sticky-stage .stage{height:clamp(320px,56vh,540px)}
+  body.sticky-stage .stage{height:clamp(190px,31vh,270px)}
+  body.sticky-stage.stage-big .stage{height:clamp(320px,62vh,600px)}
 }
 body.focusing #goalCard,body.focusing #statsCard,body.focusing #helpCard{display:none}
 body.focusing .camBtns,body.focusing .hint{display:none}
@@ -289,6 +292,7 @@ body.focusing .camBtns,body.focusing .hint{display:none}
           <button type="button" id="zoomOut" aria-label="Uzaklaştır">&minus;</button>
           <button type="button" id="nbBtn" aria-label="Komşu odaları göster veya gizle">Komşular</button>
           <button type="button" id="camReset" aria-label="Kamerayı sıfırla">Sıfırla</button>
+          <button type="button" id="stageBig" aria-label="Sahneyi büyüt" aria-pressed="false">⤢</button>
         </div>
         <div class="nogl" id="noGL" hidden>3D sahne açılamadı. Tarayıcın WebGL desteklemiyor ya da internet bağlantısı yok. Sayaç ve bilye sistemi yine çalışır.</div>
       </div>
@@ -2833,6 +2837,11 @@ $('confirmBtn').addEventListener('click',function(){fail('manual');});
 $('againBtn').addEventListener('click',resetSession);
 $('toRoomBtn').addEventListener('click',function(){resetSession();tab('shop');});
 $('tabFocus').addEventListener('click',function(){tab('focus');});
+/* Ev sekmesi: sahne varsayılan küçük, eşya listesi rahat görünür; ⤢ ile büyür */
+$('stageBig').addEventListener('click',function(){
+  var on=!document.body.classList.contains('stage-big');document.body.classList.toggle('stage-big',on);
+  this.setAttribute('aria-pressed',String(on));this.textContent=on?'⤡':'⤢';this.setAttribute('aria-label',on?'Sahneyi küçült':'Sahneyi büyüt');
+});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
 $('tabHome').addEventListener('click',function(){tab('home');});
 $('shopRooms').addEventListener('click',function(e){var b=e.target.closest('[data-sroom]');if(!b)return;selectRoom(b.getAttribute('data-sroom'));});
