@@ -58,6 +58,26 @@ public class WidgetPlugin extends Plugin {{
     }}
 
     @PluginMethod
+    public void openNotificationSettings(PluginCall call) {{
+        Context c = getContext();
+        try {{
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        }} catch (Exception e) {{
+            try {{
+                android.content.Intent j = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                j.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+                j.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(j);
+                call.resolve();
+            }} catch (Exception e2) {{ call.reject("settings"); }}
+        }}
+    }}
+
+    @PluginMethod
     public void pauseInfo(PluginCall call) {{
         android.content.SharedPreferences sp = getContext().getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
         com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();

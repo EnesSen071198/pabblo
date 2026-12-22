@@ -236,6 +236,15 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
 body.focusing #goalCard,body.focusing #statsCard,body.focusing #helpCard{display:none}
 body.focusing .camBtns,body.focusing .hint{display:none}
 
+.examCard{padding:14px 16px}
+.examTxt{font-weight:700;color:var(--muted);min-width:0;flex:1}
+.examTxt b{font-family:var(--font-display);font-size:1.55rem;color:var(--fg);letter-spacing:-.01em}
+.examTxt.set{color:var(--fg)}
+.examIn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.examIn label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:800}
+.examIn input{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:16px;font-weight:700;width:100%}
+body.focusing #examCard{display:none}
+.remSet{margin-top:8px}
 /* sadelestirme */
 .fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:800;color:var(--fg);padding:2px 0;min-height:32px}
 .fold>summary::-webkit-details-marker{display:none}
@@ -300,6 +309,16 @@ body.focusing .camBtns,body.focusing .hint{display:none}
 
     <div class="col">
       <section id="viewFocus" role="tabpanel" aria-labelledby="tabFocus" class="stack">
+        <div class="card examCard" id="examCard">
+          <div class="row2" id="examView"><div class="examTxt" id="examTxt"></div><button type="button" class="btn ghost sm" id="examEdit">Ekle</button></div>
+          <div class="stack" id="examForm" hidden>
+            <div class="examIn">
+              <label for="examName">Sınav<input id="examName" maxlength="20" placeholder="örn. KPSS"></label>
+              <label for="examDate">Tarih<input id="examDate" type="date"></label>
+            </div>
+            <div class="brk"><button type="button" class="btn sm" id="examSave">Kaydet</button><button type="button" class="btn ghost sm" id="examCancel">Vazgeç</button><button type="button" class="btn ghost sm" id="examDel" hidden>Kaldır</button></div>
+          </div>
+        </div>
         <div class="card stack" id="setup">
           <div>
             <div class="eyebrow">Ne kadar odaklanacaksın?</div>
@@ -443,6 +462,7 @@ body.focusing .camBtns,body.focusing .hint{display:none}
         <div class="card stack">
           <div class="eyebrow">Hatırlatma</div>
           <div class="row2"><button class="switch" id="remSwitch" type="button" role="switch" aria-checked="false" style="flex:1;min-width:200px"><span class="knob"></span><span><b>Günlük hatırlatma</b><small id="remStatus">Kapalı</small></span></button><input class="remT" id="remTime" type="time" value="20:00" aria-label="Hatırlatma saati"></div>
+          <button type="button" class="btn ghost sm remSet" id="remSettings" hidden>Telefon ayarlarında bildirime izin ver</button>
         </div>
       </section>
 
@@ -741,6 +761,7 @@ try{
     ['tag','lastSession','season'].forEach(function(k){if(typeof p[k]==='string')state[k]=p[k];});
     ['goal','care','pomo','amb'].forEach(function(k){if(p[k]&&typeof p[k]==='object'&&!Array.isArray(p[k])){var m={};for(var a in state[k])m[a]=state[k][a];for(var b in p[k])m[b]=p[k][b];state[k]=m;}});
     if(typeof p.autoFit==='boolean')state.autoFit=p.autoFit;
+    if(p.exam&&typeof p.exam==='object'&&typeof p.exam.date==='string')state.exam={name:String(p.exam.name||'Sınav').slice(0,20),date:p.exam.date};
     if(Array.isArray(p.stored))state.stored=p.stored.filter(function(x){return typeof x==='string';});
     if(p.active&&typeof p.active==='object'&&p.active.end>0&&p.active.total>=300)state.active=p.active;
     ['breaks','qdone'].forEach(function(k){if(typeof p[k]==='number')state[k]=p[k];});
@@ -2777,6 +2798,7 @@ function finish(){
   $('toRoomBtn').hidden=false;$('brkAfterRow').hidden=false;
   setPanels('result');$('hud').hidden=true;renderWallet();renderStats();renderSummary(true);renderRoomUI();renderShop();renderProg();progBadge();
   afterFinishHooks();
+  var exd=examDays();if(exd!==null&&exd>0)setTimeout(function(){say(state.exam.name+' için '+exd+' gün kaldı. Bugün bir adım daha attık!');},2600);
 }
 function fail(why){
   if(run.st!=='running')return;
@@ -3033,7 +3055,8 @@ function endBreak(done){
 
 /* hatırlatma: telefonda (Capacitor) gerçek bildirim, tarayıcıda uygulama açıkken */
 var remTimer=null;
-function remStatus(t){$('remStatus').textContent=t;}
+function remStatus(t){$('remStatus').textContent=t;if(t.indexOf('izni verilmedi')<0)showRemSettings(false);}
+function showRemSettings(on){var b=$('remSettings');if(b)b.hidden=!(on&&widgetPl()&&widgetPl().openNotificationSettings);}
 function remCap(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;}
 function applyReminder(){
   clearTimeout(remTimer);remTimer=null;
@@ -3047,7 +3070,7 @@ function applyReminder(){
           cap.cancel({notifications:[{id:1}]}).catch(function(){}).then(function(){
             return cap.schedule({notifications:[{id:1,title:'Pabblo seni bekliyor',body:'Bugünkü odak seansın için güzel bir an.',schedule:{on:{hour:hh,minute:mm},allowWhileIdle:true}}]});
           }).then(function(){remStatus('Her gün '+state.remind.time+' (telefon bildirimi)');});
-        }else{remStatus('Bildirim izni verilmedi');}
+        }else{remStatus('Bildirim izni verilmedi');showRemSettings(true);}
       });
     }catch(e){remStatus('Bildirim planlanamadı');}
     return;
@@ -3571,7 +3594,7 @@ $('shareModal').addEventListener('click',function(e){if(e.target===$('shareModal
 $('autoFitSwitch').addEventListener('click',function(){state.autoFit=!state.autoFit;if(state.autoFit)applyAutoFit();save();g3('refresh');renderAutoFit();renderShop();});
 setInterval(function(){careTick();if(!$('viewFocus').hidden&&run.st!=='running')renderCare();save();},60000);
 if(G.ok)G.onPet=function(){pet(true);};
-pushWidget();setTimeout(function(){careTick();if(state.care.food<20)say('Karnım çok aç...');else if(state.care.joy<25)say('Biraz canım sıkkın, oynayalım mı?');},2500);
+pushWidget();setTimeout(function(){careTick();if(state.care.food<20)say('Karnım çok aç...');else if(state.care.joy<25)say('Biraz canım sıkkın, oynayalım mı?');else if(run.st!=='running'&&examPhrase())say(examPhrase());},2500);
 applyAutoFit();
 
 /* ruh hali: birkaç gün gelmezsen üzülür, gelince sevinir */
@@ -3583,6 +3606,52 @@ function moodOnLoad(){
     setTimeout(function(){if(run.st==='idle'&&!brk){g3('setMood','idle');g3('celebrate');say('Geldin ya, çok sevindim!');chime([523,659,784]);}},4200);
   }
 }
+
+/* ---------- Sınav geri sayımı ---------- */
+function examDays(){
+  if(!state.exam||!/^\d{4}-\d{2}-\d{2}$/.test(state.exam.date))return null;
+  var q=state.exam.date.split('-'),ex=new Date(+q[0],+q[1]-1,+q[2]),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  return Math.round((ex-t)/86400000);
+}
+function examPhrase(){
+  var d=examDays();if(d===null)return '';var nm=state.exam.name;
+  if(d>1)return nm+' için '+d+' gün kaldı, bugün de yapalım!';
+  if(d===1)return 'Yarın '+nm+'! Bugün kısa ve sakin bir tekrar yapalım.';
+  if(d===0)return 'Bugün '+nm+' günü. Başarılar, sana inanıyorum!';
+  return '';
+}
+function renderExam(){
+  var el=$('examTxt'),d=examDays(),nm=state.exam&&state.exam.name;
+  $('examForm').hidden=true;$('examView').hidden=false;
+  if(d===null){el.className='examTxt';el.textContent='Sınav tarihini ekle, Pabblo geri saysın.';$('examEdit').textContent='Ekle';return;}
+  var safe=nm.replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});
+  el.className='examTxt set';$('examEdit').textContent='Düzenle';
+  if(d>0)el.innerHTML=safe+' için <b>'+d+' gün</b> kaldı';
+  else if(d===0)el.innerHTML='<b>Bugün '+safe+'!</b> Başarılar.';
+  else el.innerHTML=safe+' geride kaldı. Yeni bir hedef ekle.';
+}
+function openExamForm(){
+  $('examName').value=state.exam?state.exam.name:(state.tag&&state.tag!=='Genel'?state.tag:'');
+  $('examDate').value=state.exam?state.exam.date:'';
+  var n=new Date(),pad=function(x){return (x<10?'0':'')+x;};$('examDate').min=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+  $('examDel').hidden=!state.exam;$('examView').hidden=true;$('examForm').hidden=false;$('examName').focus();
+}
+$('examEdit').addEventListener('click',openExamForm);
+$('remSettings').addEventListener('click',function(){
+  var pl=widgetPl();if(!pl||!pl.openNotificationSettings)return;
+  pl.openNotificationSettings().catch(function(){toast('Ayarlar açılamadı. Telefon Ayarlar > Uygulamalar > Pabblo > Bildirimler yolunu dene.');});
+});
+document.addEventListener('resume',function(){if(state.remind.on)applyReminder();});
+$('examCancel').addEventListener('click',renderExam);
+$('examDel').addEventListener('click',function(){delete state.exam;save();renderExam();toast('Geri sayım kaldırıldı.');});
+$('examSave').addEventListener('click',function(){
+  var nm=$('examName').value.trim()||'Sınav',dt=$('examDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('Bir tarih seç.');return;}
+  state.exam={name:nm.slice(0,20),date:dt};save();renderExam();
+  var ph=examPhrase();if(ph){say(ph);g3('celebrate');chime([523,659,784]);}
+});
+renderExam();
+setInterval(function(){if(run.st!=='running')renderExam();},600000);
 
 /* başlangıç */
 function setTopH(){var t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--topH',t.offsetHeight+'px');}
