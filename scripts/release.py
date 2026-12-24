@@ -26,7 +26,8 @@ mp=f'{base}/src/main/AndroidManifest.xml'
 m=open(mp).read()
 if 'xmlns:tools' not in m:
     m=m.replace('<manifest ','<manifest xmlns:tools="http://schemas.android.com/tools" ',1)
-rm=''.join(f'    <uses-permission android:name="android.permission.{n}" tools:node="remove"/>\n' for n in ('SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM'))
-m=m.replace('</manifest>',rm+'</manifest>',1)
+rm=''.join(f'    <uses-permission android:name="android.permission.{n}" tools:node="remove"/>\n' for n in ('SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM') if n not in m)
+if rm:
+    m=m.replace('</manifest>',rm+'</manifest>',1)
 open(mp,'w').write(m)
 print('release ok',vc,vn)
