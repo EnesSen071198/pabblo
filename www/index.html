@@ -3055,7 +3055,7 @@ function beginRun(total,end,resumed){
 }
 function clearActive(){if(state.active)delete state.active;fsExit();doneNotif(0);}
 /* Serbest modda seans bitince telefon bildirimi */
-function doneNotif(end){var cap=remCap();if(!cap)return;try{cap.cancel({notifications:[{id:2}]}).catch(function(){});if(end&&!state.deep){cap.schedule({notifications:[{id:2,title:'Seans bitti!',body:'Pabblo bilyelerini topladı. Almak için uygulamayı aç.',schedule:{at:new Date(end)}}]}).catch(function(){});}}catch(e){}}
+function doneNotif(end){var cap=remCap();if(!cap)return;try{cap.cancel({notifications:[{id:2}]}).catch(function(){});if(end&&!state.deep){cap.schedule({notifications:[{id:2,title:'Seans bitti!',body:'Pabblo bilyelerini topladı. Almak için uygulamayı aç.',isExactNotification:false,schedule:{at:new Date(end),allowWhileIdle:true}}]}).catch(function(){});}}catch(e){}}
 /* tam ekran: Pabblo tüm ekranı kaplar, ekran kapanmaz, telefon yan çevrilebilir */
 var wakeLk=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wakeLk)navigator.wakeLock.request('screen').then(function(w){wakeLk=w;w.addEventListener('release',function(){wakeLk=null;});}).catch(function(){});}catch(e){}}
