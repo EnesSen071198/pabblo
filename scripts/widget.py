@@ -11,7 +11,9 @@ Image.open('www/icon-192.png').convert('RGBA').resize((160,160),Image.LANCZOS).s
 open(f'{jdir}/MainActivity.java','w').write(f'''package {pkg};
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
+import android.os.PowerManager;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -40,6 +42,20 @@ public class MainActivity extends BridgeActivity {{
             }}
         );
         checkMandatoryUpdate();
+    }}
+
+    // Derin Odak: arka plana geçerken ekran kapalı mıydı? (kilit = seans bozulmaz)
+    @Override
+    public void onPause() {{
+        boolean screenOff = false;
+        try {{
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            screenOff = pm != null && !pm.isInteractive();
+        }} catch (Exception e) {{}}
+        getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).edit()
+            .putBoolean("pause_screen_off", screenOff)
+            .putLong("pause_at", System.currentTimeMillis()).apply();
+        super.onPause();
     }}
 
     @Override
@@ -96,6 +112,56 @@ public class WidgetPlugin extends Plugin {{
             .edit().putString("json", call.getString("json", "{{}}")).apply();
         PabbloWidgetProvider.refreshAll(c);
         call.resolve();
+    }}
+
+    @PluginMethod
+    public void pauseInfo(PluginCall call) {{
+        android.content.SharedPreferences sp = getContext().getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();
+        r.put("screenOff", sp.getBoolean("pause_screen_off", false));
+        r.put("at", sp.getLong("pause_at", 0));
+        call.resolve(r);
+    }}
+
+    // Odak sırasında tam ekran (durum ve gezinme çubukları gizli) ve ekran açık kalsın
+    @PluginMethod
+    public void immersive(PluginCall call) {{
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        final android.app.Activity a = getActivity();
+        if (a == null) {{ call.resolve(); return; }}
+        a.runOnUiThread(() -> {{
+            android.view.Window w = a.getWindow();
+            if (on) w.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            androidx.core.view.WindowInsetsControllerCompat ctl = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+            if (on) {{
+                ctl.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                ctl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            }} else {{
+                ctl.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            }}
+        }});
+        call.resolve();
+    }}
+
+    @PluginMethod
+    public void openNotificationSettings(PluginCall call) {{
+        Context c = getContext();
+        try {{
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        }} catch (Exception e) {{
+            try {{
+                android.content.Intent j = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                j.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+                j.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(j);
+                call.resolve();
+            }} catch (Exception e2) {{ call.reject("settings"); }}
+        }}
     }}
 }}
 ''')

@@ -5,6 +5,9 @@ on:
       version_name:
         description: Surum adi (ornek 1.0.0)
         default: "1.0.0"
+      version_code:
+        description: Surum kodu (bos birakilirsa calistirma numarasi). Play'deki son koddan buyuk olmali.
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -13,7 +16,7 @@ jobs:
     env:
       KS_ALIAS: pabblo
       KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-      VERSION_CODE: ${{ github.run_number }}
+      VERSION_CODE: ${{ inputs.version_code || github.run_number }}
       VERSION_NAME: ${{ inputs.version_name }}
     steps:
       - uses: actions/checkout@v4
