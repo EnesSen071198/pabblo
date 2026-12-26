@@ -385,6 +385,11 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 .setCat{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;font-size:1rem;margin:4px 2px -4px}
 .setCat i{font-style:normal;font-size:1.1rem}
+.modeSel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modeSel button{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.modeSel button b{font-size:.95rem}
+.modeSel button small{font-size:.75rem;color:var(--muted);font-weight:700;line-height:1.25}
+.modeSel button[aria-checked="true"]{border-color:var(--accent);background:var(--sel);box-shadow:0 0 0 2px var(--accent)}
 </style>
 <style>:root{padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -452,6 +457,10 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
           <div>
             <div class="eyebrow">Ne kadar odaklanacaksın?</div>
             <div class="chips" role="radiogroup" aria-label="Hazır süreler" id="presets"></div>
+          </div>
+          <div class="modeSel" id="modeSel" role="radiogroup" aria-label="Odak modu">
+            <button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Uygulamadan çıkma · +%25 bilye</small></button>
+            <button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · yarı bilye</small></button>
           </div>
           <button class="btn big-cta" id="startBtn" type="button">Odaklan</button>
           <div class="summary" id="summary"></div>
@@ -564,7 +573,7 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
               <li>Üst üste her gün odaklanırsan seri bonusu büyür. İlerleme sekmesinde günlük görevler, haftalık grafik, konulara göre süre ve başarımlar var.</li>
               <li>Seansa bir konu seç (KPSS, İngilizce...). Mola düğmesiyle Pabblo'ya dans ettir. Birkaç gün gelmezsen Pabblo üzülür.</li>
               <li>Mağaza'daki Mevsim bölümünden kış, yaz, bahar ya da sonbahar teması alabilirsin.</li>
-              <li>Odaklan'a basınca Pabblo tam ekran olur, ekran kapanmaz. Derin Odak açıkken başka uygulamaya geçip 5 saniyeden uzun kalırsan seans biter. Ekranı kilitlemek seansı bozmaz, uygulama kapansa bile seans kaldığı yerden sayılır.</li>
+              <li>Odaklan'a basınca Pabblo tam ekran olur, ekran kapanmaz. Tam odak modunda başka uygulamaya geçip 5 saniyeden uzun kalırsan seans biter ama %25 ekstra bilye kazanırsın. Serbest modda telefonu istediğin gibi kullanabilirsin, süre bitince bilyelerin yarısını alırsın. Ekranı kilitlemek seansı bozmaz, uygulama kapansa bile seans kaldığı yerden sayılır.</li>
             </ul>
           </details>
         </div>
@@ -962,9 +971,12 @@ function find(kind,id){var l=LIST[kind];for(var i=0;i<l.length;i++){if(l[i].id==
 function owns(kind,id){return state.owned[kind].indexOf(id)>-1;}
 function roomOwned(id){return owns('rooms',id);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function earnInfo(sec){
-  var blocks=Math.floor(sec/300),base=blocks*3,mult=sec>=3600?2:(sec>=1500?1.5:1);
-  return {blocks:blocks,base:base,mult:mult,total:Math.round(base*mult),trial:false};
+/* v2.3: Tam odak +%25 ekstra, Serbest modda yarı bilye */
+var MODE_F={deep:1.25,free:0.5};
+function earnInfo(sec,deep){
+  if(deep===undefined)deep=state.deep;
+  var blocks=Math.floor(sec/300),base=blocks*3,mult=sec>=3600?2:(sec>=1500?1.5:1),mf=deep?MODE_F.deep:MODE_F.free;
+  return {blocks:blocks,base:base,mult:mult,mf:mf,deep:!!deep,total:Math.round(base*mult*mf),trial:false};
 }
 function fmt(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;
   var mm=(m<10?'0':'')+m,ss=(r<10?'0':'')+r;return h>0?h+':'+mm+':'+ss:mm+':'+ss;}
@@ -2658,7 +2670,7 @@ function renderSummary(valid){
   $('startBtn').disabled=false;
   var e=earnInfo(state.dur),gain;
   if(e.total>0){
-    var tag=e.trial?' (test)':(e.mult>1?' (%'+Math.round((e.mult-1)*100)+' bonus dahil)':'');
+    var tag=e.trial?' (test)':(e.deep?' (tam odak ekstrası dahil)':' (serbest mod, yarı bilye)');
     gain='<span class="gain"><span class="marble" aria-hidden="true"></span>'+e.total+' bilye'+tag+'</span>';
   }else{gain='<span>5 dakikadan kısa seanslar bilye vermez</span>';}
   var daily='';if(state.lastBonus!==todayStr()){var sbp=streakBonusFor(streakNext());daily='<span class="gain">+'+(DAILY_BONUS+sbp)+' günün ilk seansı'+(sbp?' (seri dahil)':'')+'</span>';}
@@ -2672,7 +2684,8 @@ function readInputs(){
   if(tot<300||tot>MAX_SEC){renderSummary(false);return;}
   state.dur=tot;save();renderPresets();renderSummary(true);
 }
-function renderSwitches(){$('deepSwitch').setAttribute('aria-checked',String(state.deep));$('soundSwitch').setAttribute('aria-checked',String(state.sound));}
+function renderMode(){var b=$('modeSel').children;for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',String((b[i].getAttribute('data-mode')==='deep')===!!state.deep));}
+function renderSwitches(){renderMode();$('deepSwitch').setAttribute('aria-checked',String(state.deep));$('soundSwitch').setAttribute('aria-checked',String(state.sound));}
 
 /* ---- ev ve mağaza ---- */
 var ROOM_ICONS={oda:'🛏️',oturma:'🛋️',mutfak:'🍳',banyo:'🛁',garaj:'🚗',cocuk:'🧸',catik:'🔭',bahce:'🌳'};
@@ -3020,7 +3033,7 @@ function start(){
   if(pv)endPreview();
   chime([523,659]);
   var end=Date.now()+state.dur*1000;
-  state.active={end:end,total:state.dur,tag:state.tag};save();
+  state.active={end:end,total:state.dur,tag:state.tag,deep:!!state.deep};save();doneNotif(end);
   beginRun(state.dur,end,false);
   startHooks();
 }
@@ -3028,7 +3041,9 @@ function start(){
 function beginRun(total,end,resumed){
   if(curTab!=='focus')tab('focus');
   run.st='running';run.total=total;run.end=end;
-  run.info=earnInfo(total);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
+  if(state.active&&state.active.deep===undefined)state.active.deep=!!state.deep;
+  run.deep=state.active?!!state.active.deep:!!state.deep;
+  run.info=earnInfo(total,run.deep);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
   var el=total-Math.max(0,end-Date.now())/1000;
   run.dropped=resumed?Math.min(run.blocksTotal,Math.floor(Math.max(0,el)/run.interval)):0;
   $('liveTotal').textContent=run.info.base;$('liveMarbles').textContent=run.dropped*run.perBlock;$('fsTotal').textContent=run.info.base;
@@ -3038,7 +3053,9 @@ function beginRun(total,end,resumed){
   g3('setMode','focus');g3('setMood','focus');g3('setScarf',0);
   tick();clearInterval(run.timer);run.timer=setInterval(tick,250);
 }
-function clearActive(){if(state.active)delete state.active;fsExit();}
+function clearActive(){if(state.active)delete state.active;fsExit();doneNotif(0);}
+/* Serbest modda seans bitince telefon bildirimi */
+function doneNotif(end){var cap=remCap();if(!cap)return;try{cap.cancel({notifications:[{id:2}]}).catch(function(){});if(end&&!state.deep){cap.schedule({notifications:[{id:2,title:'Seans bitti!',body:'Pabblo bilyelerini topladı. Almak için uygulamayı aç.',schedule:{at:new Date(end)}}]}).catch(function(){});}}catch(e){}}
 /* tam ekran: Pabblo tüm ekranı kaplar, ekran kapanmaz, telefon yan çevrilebilir */
 var wakeLk=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wakeLk)navigator.wakeLock.request('screen').then(function(w){wakeLk=w;w.addEventListener('release',function(){wakeLk=null;});}).catch(function(){});}catch(e){}}
@@ -3077,6 +3094,7 @@ function finish(){
   var lines=['<p><b>'+gain+' bilye</b> cüzdanına eklendi. Konu: '+state.tag.replace(/</g,'&lt;')+'.</p>'];
   finExtra.forEach(function(l){lines.push(l);});
   if(run.info.mult>1)lines.push('<p>Uzun seans bonusu: %'+Math.round((run.info.mult-1)*100)+' dahil.</p>');
+  lines.push(run.info.deep?'<p>Tam odak ekstrası: %25 dahil.</p>':'<p>Serbest mod: bilyelerin yarısı. Tam odakla daha çok kazanırsın.</p>');
   if(dailyGot)lines.push('<p>Günün ilk seansı: +'+DAILY_BONUS+' bilye dahil.'+(sb?' Seri bonusu ('+n+'. gün): +'+sb+'.':'')+'</p>');
   if(n>=2)lines.push('<p>'+n+' gündür üst üste odaklanıyorsun.</p>');
   if(claimableCount()>qBefore)lines.push('<p>Yeni görev tamamlandı. Ödülü İlerleme sekmesinden al.</p>');
@@ -3108,7 +3126,7 @@ function judgeAway(since,back){
   pauseInfo().then(function(pi){
     if(run.st!=='running')return;
     var locked=!!(pi&&pi.screenOff&&Math.abs((pi.at||0)-since)<15000);
-    if(state.deep&&away>5000&&!locked&&since<run.end){fail('tab');return;}
+    if(run.deep&&away>5000&&!locked&&since<run.end){fail('tab');return;}
     if(Date.now()>=run.end)finish();else tick();
   });
 }
@@ -3125,7 +3143,8 @@ $('inH').addEventListener('input',readInputs);
 $('inM').addEventListener('input',readInputs);
 $('inH').addEventListener('change',function(){readInputs();if(!$('startBtn').disabled)renderInputs();});
 $('inM').addEventListener('change',function(){readInputs();if(!$('startBtn').disabled)renderInputs();});
-$('deepSwitch').addEventListener('click',function(){state.deep=!state.deep;save();renderSwitches();});
+$('deepSwitch').addEventListener('click',function(){state.deep=!state.deep;save();renderSwitches();renderSummary(true);});
+$('modeSel').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||run.st==='running')return;state.deep=(b.getAttribute('data-mode')==='deep');save();renderSwitches();renderSummary(true);chime([660]);});
 $('soundSwitch').addEventListener('click',function(){state.sound=!state.sound;save();renderSwitches();if(state.sound)chime([660]);});
 $('startBtn').addEventListener('click',start);
 $('giveUpBtn').addEventListener('click',function(){$('giveUpRow').hidden=true;$('confirmRow').hidden=false;});
@@ -3948,7 +3967,7 @@ function applyTheme(){
   $('themeGrid').innerHTML=h;
 }
 (function(){
-  var ss=$('setSession');ss.appendChild($('deepSwitch'));ss.appendChild($('soundSwitch'));
+  var ss=$('setSession');$('deepSwitch').hidden=true;ss.appendChild($('deepSwitch'));ss.appendChild($('soundSwitch'));
   var more=$('setMore');['pomoCard','ambCard'].forEach(function(id){var el=$(id);if(el)more.appendChild(el);});
   var rem=$('remSwitch');if(rem){var rc=rem.closest('.card');if(rc)$('setNotif').appendChild(rc);}
   applyTheme();
