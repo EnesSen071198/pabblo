@@ -379,6 +379,12 @@ body[data-theme="gece"] input{background:var(--surface2);color:var(--fg)}
 .shop .btns button.buyBig{background:linear-gradient(135deg,var(--btn-a),var(--btn-b));color:var(--btn-fg);border:0;border-radius:12px;padding:8px 14px;font-weight:800}
 .pv .pvBtns .buy{font-size:1rem;padding:10px 18px}
 body[data-theme="gece"] .bubble{background:#fff;color:#2B2F73}
+/* v2.3: bildirimler üstte */
+.toast,body .toast{top:calc(74px + env(safe-area-inset-top,0px));bottom:auto!important;animation:toastIn .25s ease-out}
+body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+.setCat{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;font-size:1rem;margin:4px 2px -4px}
+.setCat i{font-style:normal;font-size:1.1rem}
 </style>
 <style>:root{padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -648,9 +654,13 @@ body[data-theme="gece"] .bubble{background:#fff;color:#2B2F73}
 </div>
 <div class="modal" id="setModal" hidden><div class="mbox" role="dialog" aria-label="Ayarlar">
   <div class="row2"><b style="font-family:var(--font-display);font-size:1.2rem">Ayarlar</b><button type="button" class="btn ghost sm" id="setClose">Kapat</button></div>
+  <div class="setCat"><i aria-hidden="true">🎨</i>Görünüm</div>
   <div class="card stack"><div class="eyebrow" style="margin:0">Tema</div><div class="themes" id="themeGrid" role="radiogroup" aria-label="Tema"></div></div>
-  <div class="card stack" id="setSession"><div class="eyebrow" style="margin:0">Seans</div></div>
+  <div class="setCat"><i aria-hidden="true">⏱️</i>Odak seansı</div>
+  <div class="card stack" id="setSession"></div>
   <div id="setMore" class="stack"></div>
+  <div class="setCat"><i aria-hidden="true">🔔</i>Bildirimler</div>
+  <div id="setNotif" class="stack"></div>
 </div></div>
 <div class="modal" id="gameModal" hidden><div class="mbox">
   <div class="row2"><b>Hafıza Kartları</b><span id="gameInfo"></span></div>
@@ -897,7 +907,7 @@ var PRESETS=[
 ];
 var MAX_SEC=12*3600,DAILY_BONUS=10;
 
-var state={v4:true,v5:true,v6:true,days:{},streak:{n:0,best:0,last:''},tags:['Genel','KPSS','İngilizce','Ders'],tag:'Genel',ach:{},qclaim:{date:'',ids:[],bonus:false},qdone:0,lastSession:'',season:null,breaks:0,remind:{on:false,time:'20:00'},marbles:50,earned:0,minutes:0,sessions:0,dur:1500,deep:true,sound:true,lastBonus:'',
+var state={v4:true,v5:true,v6:true,days:{},streak:{n:0,best:0,last:''},tags:['Genel','KPSS','İngilizce','Ders'],tag:'Genel',ach:{},qclaim:{date:'',ids:[],bonus:false},qdone:0,lastSession:'',season:null,breaks:0,remind:{on:true,time:'20:00',d2:true},marbles:50,earned:0,minutes:0,sessions:0,dur:1500,deep:true,sound:true,lastBonus:'',
   room:'oda',skin:'lime',look:{},equip:{head:null,face:null,neck:null},
   owned:{rooms:['oda','oturma'],items:['rug','plant'],walls:['violet','coral'],floors:['wood','darkwood'],skins:['lime'],acc:[],seasons:[],outfits:[]},
   goal:{min:120,hit:'',days:0},care:{food:70,joy:70,t:0,fed:0,played:0,plays:{d:'',n:0}},pomo:{on:false,short:300,long:900,rounds:4,cur:0,cycles:0},amb:{kind:'none',vol:0.4,auto:true},autoFit:false};
@@ -911,6 +921,7 @@ try{
     if(p.owned){['rooms','items','walls','floors','skins','acc','seasons','outfits'].forEach(function(k){if(Array.isArray(p.owned[k]))state.owned[k]=p.owned[k];});}
     if(p.look&&typeof p.look==='object')state.look=p.look;
     ['days','streak','ach','qclaim','remind'].forEach(function(k){if(p[k]&&typeof p[k]==='object'&&!Array.isArray(p[k]))state[k]=p[k];});
+    if(state.remind&&!state.remind.d2){state.remind.d2=true;state.remind.on=true;if(!state.remind.time)state.remind.time='20:00';} /* v2.3: hatırlatma varsayılan açık */
     if(Array.isArray(p.tags)&&p.tags.length)state.tags=p.tags.slice(0,12);
     ['tag','lastSession','season'].forEach(function(k){if(typeof p[k]==='string')state[k]=p[k];});
     ['goal','care','pomo','amb'].forEach(function(k){if(p[k]&&typeof p[k]==='object'&&!Array.isArray(p[k])){var m={};for(var a in state[k])m[a]=state[k][a];for(var b in p[k])m[b]=p[k][b];state[k]=m;}});
@@ -3939,7 +3950,7 @@ function applyTheme(){
 (function(){
   var ss=$('setSession');ss.appendChild($('deepSwitch'));ss.appendChild($('soundSwitch'));
   var more=$('setMore');['pomoCard','ambCard'].forEach(function(id){var el=$(id);if(el)more.appendChild(el);});
-  var rem=$('remSwitch');if(rem){var rc=rem.closest('.card');if(rc)more.appendChild(rc);}
+  var rem=$('remSwitch');if(rem){var rc=rem.closest('.card');if(rc)$('setNotif').appendChild(rc);}
   applyTheme();
 })();
 $('themeGrid').addEventListener('click',function(e){var b=e.target.closest('[data-theme-id]');if(!b)return;state.theme=b.getAttribute('data-theme-id');save();applyTheme();chime([660]);});
