@@ -31,6 +31,9 @@ jobs:
         with:
           name: Pabblo-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with: { path: www }
       - name: APK'yi apk-out dalina koy
         if: github.event_name == 'workflow_dispatch'
         run: |
@@ -43,8 +46,6 @@ jobs:
           git add app-debug.apk
           git commit -m "APK run ${{ github.run_number }}"
           git push -f origin apk-out
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: www }
   pages:
     needs: apk
     runs-on: ubuntu-latest
