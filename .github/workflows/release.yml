@@ -47,6 +47,7 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Pabblo-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab

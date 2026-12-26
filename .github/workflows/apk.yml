@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 jobs:
@@ -27,9 +27,22 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Pabblo-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: APK'yi apk-out dalina koy
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/app-debug.apk"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout --orphan apk-out
+          git rm -rf . >/dev/null 2>&1 || true
+          cp "$RUNNER_TEMP/app-debug.apk" ./app-debug.apk
+          git add app-debug.apk
+          git commit -m "APK run ${{ github.run_number }}"
+          git push -f origin apk-out
       - uses: actions/upload-pages-artifact@v3
         with: { path: www }
   pages:
