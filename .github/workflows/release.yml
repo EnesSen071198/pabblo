@@ -39,7 +39,7 @@ jobs:
           echo "KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - run: npm install
       - run: npx cap add android
-      - run: pip install pillow && python3 scripts/icons.py
+      - run: pip install pillow && python3 scripts/icons.py && python3 scripts/moods.py
       - run: python3 scripts/widget.py
       - run: python3 scripts/release.py
       - run: npx cap sync android

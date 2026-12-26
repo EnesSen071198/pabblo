@@ -61,6 +61,7 @@ public class MainActivity extends BridgeActivity {{
     @Override
     public void onResume() {{
         super.onResume();
+        try {{ Mood.opened(this); }} catch (Exception ignored) {{ }}
         if (appUpdateManager == null) return;
         appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {{
             if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
@@ -212,6 +213,9 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
         v.setTextViewText(R.id.w_goal, "Bugün " + fmt(min) + " / " + fmt(goal));
         v.setProgressBar(R.id.w_bar, 100, Math.min(100, min * 100 / goal), false);
         String msg = min >= goal ? "Hedef tamam!" : (min == 0 ? "Seni bekliyor" : "Devam et!");
+        boolean happy = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).getBoolean("happy", true);
+        v.setImageViewResource(R.id.w_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
+        if (!happy) msg = "Seni özledim...";
         v.setTextViewText(R.id.w_msg, msg);
         Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (i != null) {{
@@ -251,6 +255,7 @@ open(f'{res}/layout/widget_pabblo.xml','w').write('''<?xml version="1.0" encodin
     <ImageView
         android:layout_width="44dp"
         android:layout_height="44dp"
+        android:id="@+id/w_face"
         android:src="@drawable/pabblo_face"
         android:contentDescription="Pabblo"/>
     <LinearLayout
@@ -333,6 +338,76 @@ open(f'{res}/xml/pabblo_widget_info.xml','w').write('''<?xml version="1.0" encod
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"/>
 ''')
+open(f'{jdir}/Mood.java','w').write(f'''package {pkg};
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+
+/** Duolingo tarzı ikon: uygulamaya 24 saat girilmezse ana ekrandaki Pabblo üzülür, girince sevinir. */
+public class Mood {{
+    static final long SAD_AFTER = 24L * 60 * 60 * 1000;
+
+    static SharedPreferences sp(Context c) {{
+        return c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
+    }}
+
+    static void opened(Context c) {{
+        sp(c).edit().putLong("last_open", System.currentTimeMillis()).apply();
+        set(c, true);
+        schedule(c);
+    }}
+
+    static void check(Context c) {{
+        long last = sp(c).getLong("last_open", 0);
+        if (last > 0 && System.currentTimeMillis() - last > SAD_AFTER) set(c, false);
+    }}
+
+    static void set(Context c, boolean happy) {{
+        SharedPreferences p = sp(c);
+        if (p.contains("happy") && p.getBoolean("happy", true) == happy) return;
+        PackageManager pm = c.getPackageManager();
+        ComponentName h = new ComponentName(c.getPackageName(), "{pkg}.HappyIcon");
+        ComponentName s = new ComponentName(c.getPackageName(), "{pkg}.SadIcon");
+        try {{
+            pm.setComponentEnabledSetting(happy ? h : s, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            pm.setComponentEnabledSetting(happy ? s : h, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        }} catch (Exception ignored) {{ }}
+        p.edit().putBoolean("happy", happy).apply();
+        try {{ PabbloWidgetProvider.refreshAll(c); }} catch (Exception ignored) {{ }}
+    }}
+
+    static void schedule(Context c) {{
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7, new Intent(c, MoodReceiver.class),
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        long every = AlarmManager.INTERVAL_HOUR * 2;
+        am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + SAD_AFTER, every, pi);
+    }}
+}}
+''')
+open(f'{jdir}/MoodReceiver.java','w').write(f'''package {pkg};
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+public class MoodReceiver extends BroadcastReceiver {{
+    @Override
+    public void onReceive(Context c, Intent i) {{
+        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) {{
+            long last = Mood.sp(c).getLong("last_open", 0);
+            if (last > 0) Mood.schedule(c);
+        }}
+        Mood.check(c);
+    }}
+}}
+''')
 mp=f'{base}/AndroidManifest.xml'
 m=open(mp).read()
 if 'xmlns:tools' not in m:
@@ -341,6 +416,31 @@ for perm in ('SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM'):
     tag=f'    <uses-permission android:name="android.permission.{perm}" tools:node="remove"/>\n'
     if perm not in m:
         m=m.replace('</manifest>',tag+'</manifest>',1)
+if 'HappyIcon' not in m:
+    # LAUNCHER girişini MainActivity'den alıp iki takma ada (mutlu / üzgün ikon) taşı
+    m2=re.sub(r'\s*<intent-filter>\s*<action android:name="android.intent.action.MAIN"\s*/>\s*<category android:name="android.intent.category.LAUNCHER"\s*/>\s*</intent-filter>','',m,count=1)
+    assert m2!=m,'launcher intent-filter bulunamadı'
+    m=m2
+    def alias(name,icon,on):
+        return f'''
+        <activity-alias android:name=".{name}" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="{'true' if on else 'false'}" android:icon="@mipmap/{icon}" android:roundIcon="@mipmap/{icon}_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+'''
+    rcv2=alias('HappyIcon','ic_launcher',True)+alias('SadIcon','ic_sad',False)+'''
+        <receiver android:name=".MoodReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+'''
+    m=m.replace('</application>',rcv2+'    </application>',1)
+    if 'RECEIVE_BOOT_COMPLETED' not in m:
+        m=m.replace('</manifest>','    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n</manifest>',1)
 if 'PabbloWidgetProvider' not in m:
     rcv='''
         <receiver android:name=".PabbloWidgetProvider" android:exported="true">

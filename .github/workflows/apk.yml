@@ -19,7 +19,7 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - name: Uygulama ikonu
-        run: pip install pillow && python3 scripts/icons.py
+        run: pip install pillow && python3 scripts/icons.py && python3 scripts/moods.py
       - name: Ana ekran widget'i
         run: python3 scripts/widget.py
       - run: npx cap sync android
