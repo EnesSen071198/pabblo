@@ -32,6 +32,10 @@ public class MainActivity extends BridgeActivity {{
     public void onCreate(Bundle savedInstanceState) {{
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
+        try {{
+            android.view.Window w = getWindow();
+            androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(true);
+        }} catch (Exception ignored) {{ }}
         appUpdateManager = AppUpdateManagerFactory.create(this);
         updateLauncher = registerForActivityResult(
             new ActivityResultContracts.StartIntentSenderForResult(),
@@ -112,6 +116,25 @@ public class WidgetPlugin extends Plugin {{
         c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE)
             .edit().putString("json", call.getString("json", "{{}}")).apply();
         PabbloWidgetProvider.refreshAll(c);
+        call.resolve();
+    }}
+
+    // Durum çubuğu: açık temada koyu simgeler, gece temasında açık simgeler
+    @PluginMethod
+    public void statusBar(PluginCall call) {{
+        final boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+        final String color = call.getString("color", "#F1F6FF");
+        final android.app.Activity a = getActivity();
+        if (a == null) {{ call.resolve(); return; }}
+        a.runOnUiThread(() -> {{
+            try {{
+                android.view.Window w = a.getWindow();
+                try {{ w.setStatusBarColor(android.graphics.Color.parseColor(color)); w.setNavigationBarColor(android.graphics.Color.parseColor(color)); }} catch (Exception ignored) {{ }}
+                androidx.core.view.WindowInsetsControllerCompat ctl = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                ctl.setAppearanceLightStatusBars(!dark);
+                ctl.setAppearanceLightNavigationBars(!dark);
+            }} catch (Exception ignored) {{ }}
+        }});
         call.resolve();
     }}
 

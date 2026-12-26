@@ -390,6 +390,24 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
 .modeSel button b{font-size:.95rem}
 .modeSel button small{font-size:.75rem;color:var(--muted);font-weight:700;line-height:1.25}
 .modeSel button[aria-checked="true"]{border-color:var(--accent);background:var(--sel);box-shadow:0 0 0 2px var(--accent)}
+/* v2.4.1: telefonda Odaklan her zaman görünür */
+@media (max-width:899px){
+  body.tab-focus:not(.focusing) .stage{height:clamp(140px,22vh,210px)}
+  body:not(.has-exam) #examCard{order:3}
+  #goalCard{order:2}
+  #setup{gap:12px}
+  #presets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-inline:-4px;padding:2px 4px}
+  #presets::-webkit-scrollbar{display:none}
+  #presets .chip{flex:none;padding:8px 14px;font-size:.92rem}
+  .modeSel button{padding:8px 10px}
+  .modeSel button b{font-size:.88rem}
+  .modeSel button small{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #startBtn{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 10px 24px -8px var(--shadow)}
+}
+body[data-theme="gece"] .tabs{background:rgba(29,32,66,.95)}
+.modeSel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.modeSel button{min-width:0}
+@media (max-width:400px){.wallet .wl{display:none}.setBtn{width:36px;height:36px}.brand .bt small{display:none}.topRight{gap:6px}}
 </style>
 <style>:root{padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -459,8 +477,8 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
             <div class="chips" role="radiogroup" aria-label="Hazır süreler" id="presets"></div>
           </div>
           <div class="modeSel" id="modeSel" role="radiogroup" aria-label="Odak modu">
-            <button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Uygulamadan çıkma · +%25 bilye</small></button>
-            <button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · yarı bilye</small></button>
+            <button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · +%25 bilye</small></button>
+            <button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ½ bilye</small></button>
           </div>
           <button class="btn big-cta" id="startBtn" type="button">Odaklan</button>
           <div class="summary" id="summary"></div>
@@ -3963,6 +3981,7 @@ function applyTheme(){
   var t=state.theme||'gunduz';
   if(t==='gunduz')document.body.removeAttribute('data-theme');else document.body.setAttribute('data-theme',t);
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',THEME_BAR[t]||'#F1F6FF');
+  var wp=widgetPl();if(wp&&wp.statusBar){try{wp.statusBar({dark:t==='gece',color:THEME_BAR[t]||'#F1F6FF'}).catch(function(){});}catch(e){}}
   var h='';THEMES.forEach(function(x){h+='<button type="button" role="radio" data-theme-id="'+x.id+'" aria-checked="'+(x.id===t)+'"><i style="background:'+x.c+'"></i>'+x.n+'</button>';});
   $('themeGrid').innerHTML=h;
 }
@@ -4016,6 +4035,7 @@ function examPhrase(){
 function renderExam(){
   var el=$('examTxt'),d=examDays(),nm=state.exam&&state.exam.name;
   $('examForm').hidden=true;$('examView').hidden=false;
+  document.body.classList.toggle('has-exam',d!==null);
   if(d===null){el.className='examTxt';el.textContent='Sınav tarihini ekle, Pabblo geri saysın.';$('examEdit').textContent='Ekle';return;}
   var safe=nm.replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});
   el.className='examTxt set';$('examEdit').textContent='Düzenle';
