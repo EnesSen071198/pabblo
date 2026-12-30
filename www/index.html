@@ -997,6 +997,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}p
 var LANG=(state.lang==='en'||state.lang==='tr')?state.lang:(String(navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');
 var EN=window.PABBLO_EN||{};
 var PAT=[
+  [/^Sonraki bilyelere ([\d:]+) var\.( Bonus seans sonunda eklenir\.)?$/,function(m){return 'Next marbles in '+m[1]+'.'+(m[2]?' Bonus is added at the end.':'');}],
   [/^(\d{4}-\d+-\d+): (.+)$/,function(m){return m[1]+': '+tr(m[2]);}],
   [/^cüzdanına eklendi\. Konu: (.+)\.$/,function(m){return 'added to your wallet. Subject: '+tr(m[1])+'.';}],
   [/^Aldın: (.+)$/,function(m){return 'Bought: '+tr(m[1]);}],
@@ -1031,6 +1032,8 @@ function trCore(t){
   var nums=t.match(/\d+/g);
   if(nums){var k=t.replace(/\d+/g,'{n}');if(Object.prototype.hasOwnProperty.call(EN,k)){var i=0;return EN[k].replace(/\{n\}/g,function(){return nums[i++]||'';});}}
   for(var j=0;j<PAT.length;j++){var m=t.match(PAT[j][0]);if(m){var r=PAT[j][1](m);if(r!==null&&r!==undefined)return r;}}
+  if(nums){var u=t.replace(/(\d+) sa\b/g,'$1 h').replace(/(\d+) dk\b/g,'$1 min').replace(/(\d+) gün\b/g,'$1 days').replace(/hedef tamam/g,'goal done').replace(/kalan (.+)$/,'$1 left').replace(/\s{2,}/g,' ');
+    if(u!==t&&!/[çğıöşüÇĞİÖŞÜ]|\b(ve|bir|bilye|seans|dk|sa)\b/.test(u))return u;}
   return null;
 }
 function tr(s){
@@ -3376,7 +3379,7 @@ function dk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function parseDK(k){var p=String(k).split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function dayDiff(a,b){return Math.round((parseDK(b)-parseDK(a))/86400000);}
 function dayRec(k){return state.days[k]||(state.days[k]={min:0,n:0,max:0,tags:{}});}
-function fmtMin(m){m=Math.round(m);return m<60?m+' dk':Math.floor(m/60)+' sa '+(m%60?(m%60)+' dk':'').trim();}
+function fmtMin(m){m=Math.round(m);return m<60?m+' dk':(Math.floor(m/60)+' sa '+(m%60?(m%60)+' dk':'')).trim();}
 function streakNow(){var l=state.streak.last;if(!l)return 0;return dayDiff(l,todayStr())<=1?state.streak.n:0;}
 function streakNext(){var t=todayStr(),l=state.streak.last;if(l===t)return state.streak.n;return(l&&dayDiff(l,t)===1)?state.streak.n+1:1;}
 function streakBonusFor(n){return n>=2?Math.min(n,14)*2:0;}
