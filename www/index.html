@@ -406,6 +406,7 @@ body.focusing .toast{top:calc(120px + env(safe-area-inset-top,0px))}
 }
 body[data-theme="gece"] .tabs{background:rgba(29,32,66,.95)}
 .modeSel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.modeSel.mini{gap:6px}.modeSel.mini button{padding:7px 9px;border-radius:13px}.modeSel.mini button b{font-size:.82rem}.modeSel.mini button small{font-size:.66rem}
 .modeSel button{min-width:0}
 @media (max-width:400px){.wallet .wl{display:none}.setBtn{width:36px;height:36px}.brand .bt small{display:none}.topRight{gap:6px}}
 .resTop{display:flex;align-items:center;gap:14px;padding:4px 2px}
@@ -536,6 +537,29 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .talk:before{content:"";position:absolute;left:22px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
 .faceGrid.mini{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.faceGrid.mini button{padding:6px 0}.faceGrid.mini button span{display:none}
 .askSel{display:grid!important;grid-template-columns:1fr!important;gap:8px}.askSel button{padding:14px!important;text-align:left}.askSel small{white-space:normal!important}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--line);padding:4px;border-radius:14px}
+.seg button{border:0;background:transparent;color:var(--fg);font-weight:800;padding:8px 0;border-radius:10px;cursor:pointer;font-size:.85rem}
+.seg button[aria-checked="true"]{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
+.calGrid.wkv button{height:52px}.calGrid button .cnt{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:.62rem;background:#FF8A3D;color:#fff;border-radius:8px;padding:0 5px;line-height:14px}
+.habToday{display:flex;flex-wrap:wrap;gap:6px}
+.habToday button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 12px;font-weight:800;font-size:.85rem;cursor:pointer}
+.habToday button[aria-pressed="true"]{border-color:#2DBE60;background:color-mix(in srgb,#2DBE60 16%,var(--surface))}
+.habToday button small{color:#FF8A3D;font-weight:900}
+.habToday .empty{color:var(--muted);font-weight:700;font-size:.85rem}
+.habSug{display:flex;flex-wrap:wrap;gap:6px}.habSug button{border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 10px;font-weight:800;font-size:.75rem;cursor:pointer}
+.habTbl{display:grid;gap:4px;align-items:center;font-size:.8rem}
+.habTbl .hn{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.habTbl .hn button{border:0;background:transparent;color:var(--muted);font-size:.8rem;cursor:pointer;padding:0 2px;flex:none}
+.habTbl .hd{text-align:center;font-size:.65rem;font-weight:800;color:var(--muted)}
+.habTbl .hc{height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;padding:0;font-weight:900;color:#fff}
+.habTbl .hc.on{background:#2DBE60;border-color:#2DBE60}
+.habTbl .hc.td{box-shadow:0 0 0 2px var(--accent) inset}
+.habChart{display:flex;align-items:flex-end;gap:3px;height:90px;padding-top:4px}
+.habChart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.habChart i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(#5BD889,#2DBE60);min-height:2px}
+.habChart span{font-size:.55rem;color:var(--muted);font-weight:800}
+.habRow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:.85rem}
+.habRow .bar{flex:1;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.habRow .bar i{display:block;height:100%;background:#2DBE60}
 .faceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
 .faceGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font-weight:800;font-size:.7rem;cursor:pointer}
 .faceGrid button i{font-style:normal;font-size:1.4rem;line-height:1.1}
@@ -597,9 +621,11 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
       <section id="viewMain" role="tabpanel" aria-labelledby="tabMain" class="stack" hidden>
         <div class="card stack mainHero">
           <div class="row2"><div><div class="eyebrow" style="margin:0" id="mainHello">Merhaba!</div><b class="mainToday" id="mainToday"></b></div><span class="mainStreak" id="mainStreak"></span></div>
+          <div class="modeSel mini" id="mainModeSel" role="radiogroup" aria-label="Odak modu"><button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ×0,5 bilye</small></button><button type="button" role="radio" data-mode="normal"><b>⚖️ Dengeli</b><small>1 dk çıkabilirsin · ×1 bilye</small></button><button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · ×1,25 bilye</small></button><button type="button" role="radio" data-mode="iron"><b>🔥 Demir irade</b><small>Çıkış ve kilit yok · ×1,5 bilye</small></button></div>
           <button class="btn big-cta" id="mainStart" type="button">▶ Odaklan</button>
         </div>
         <div id="mainGoalSlot"></div>
+        <div class="card stack" id="mainHabits"><div class="row2"><div class="eyebrow" style="margin:0">✅ Alışkanlıklarım</div><button type="button" class="btn ghost sm" id="habGo">Tablo</button></div><div class="habToday" id="habToday"></div><div class="todoAdd"><input id="habIn" maxlength="24" placeholder="örn. 2 litre su iç" aria-label="Alışkanlık ekle"><button type="button" class="btn sm" id="habAdd">Ekle</button></div><div class="habSug" id="habSug"></div></div>
         <div class="card stack" id="mainPlan"><div class="row2"><div class="eyebrow" style="margin:0">📝 Bugünün planı</div><button type="button" class="btn ghost sm" id="mainPlanGo">Takvim</button></div><ul class="todo" id="mainTodo"></ul><div class="todoAdd"><input id="mainTodoIn" maxlength="50" placeholder="Bugün ne yapacaksın?" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="mainTodoAdd">Ekle</button></div></div>
         <div class="card stack" id="faceCard"><div class="eyebrow" style="margin:0">Pabblo'nun yüzü</div><div class="faceGrid" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div></div>
         <div class="card stack" id="tryCard">
@@ -639,7 +665,8 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
         </div>
         <div class="card stack planCard" id="planCard">
           <div class="row2"><div class="eyebrow" style="margin:0">📅 Planım</div><button type="button" class="btn ghost sm" id="calToday">Bugün</button></div>
-          <div class="calHead"><button type="button" id="calPrev" aria-label="Önceki ay">&#8249;</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Sonraki ay">&#8250;</button></div>
+          <div class="seg" id="calViewSel" role="radiogroup" aria-label="Takvim görünümü"><button type="button" role="radio" data-v="d">Gün</button><button type="button" role="radio" data-v="w">Hafta</button><button type="button" role="radio" data-v="m">Ay</button></div>
+          <div class="calHead"><button type="button" id="calPrev" aria-label="Önceki">&#8249;</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Sonraki">&#8250;</button></div>
           <div class="calGrid" id="calGrid"></div>
           <div class="calLeg"><span><i style="background:#FF8A3D"></i>Planı var</span><span><i style="background:#2DBE60;opacity:.5"></i>Çalıştın</span><span>🎯 Sınav</span></div>
           <div class="planDay" id="planDay"></div>
@@ -665,10 +692,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <div class="eyebrow">Ya da süreyi kendin seç</div>
             <div class="chips" role="radiogroup" aria-label="Hazır süreler" id="presets"></div>
           </div>
-          <div class="modeSel" id="modeSel" role="radiogroup" aria-label="Odak modu">
-            <button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · +%25 bilye</small></button>
-            <button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ½ bilye</small></button>
-          </div>
+          <div class="modeSel" id="modeSel" role="radiogroup" aria-label="Odak modu"><button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ×0,5 bilye</small></button><button type="button" role="radio" data-mode="normal"><b>⚖️ Dengeli</b><small>1 dk çıkabilirsin · ×1 bilye</small></button><button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · ×1,25 bilye</small></button><button type="button" role="radio" data-mode="iron"><b>🔥 Demir irade</b><small>Çıkış ve kilit yok · ×1,5 bilye</small></button></div>
           <button class="btn big-cta" id="startBtn" type="button">Odaklan</button>
           <div class="summary" id="summary"></div>
           <div class="quick" id="quickRow"><button type="button" data-q="pomoCard">⏱️ Pomodoro</button><button type="button" data-q="ambCard">🎵 Odak sesi</button><button type="button" data-q="themeGrid">🎨 Tema</button></div>
@@ -804,6 +828,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 
       <section id="viewProg" role="tabpanel" aria-labelledby="tabProg" class="stack" hidden>
         <div class="card stack" id="streakCard"></div>
+        <div class="card stack" id="habCard"><div class="row2"><div class="eyebrow" style="margin:0">✅ Alışkanlık tablosu</div><small id="habPct" style="color:var(--good);font-weight:800"></small></div><div class="habTbl" id="habTbl"></div><div class="eyebrow" style="margin:6px 0 0">Son 14 gün · tamamlanma</div><div class="habChart" id="habChart"></div><div class="stack" id="habStats" style="gap:8px"></div></div>
         <div class="card stack">
           <div class="row2"><div class="eyebrow" style="margin:0">Son 7 gün odak grafiği</div><small id="weekGoalHint" style="color:var(--good);font-weight:800"></small></div>
           <div class="wk" id="weekChart"></div>
@@ -884,11 +909,6 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     </div>
   </div>
 </div>
-<div class="modal" id="askMode" hidden><div class="mbox" role="dialog" aria-label="Nasıl odaklanalım?" style="gap:12px">
-  <b style="font-size:1.1rem">Nasıl odaklanalım?</b><small id="askSub" style="color:var(--muted);font-weight:700"></small>
-  <div class="modeSel askSel"><button type="button" data-ask="deep"><b>🔒 Tam odak</b><small>Çıkış yok · +%25 bilye</small></button><button type="button" data-ask="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ½ bilye</small></button></div>
-  <button type="button" class="btn ghost" id="askCancel">Vazgeç</button>
-</div></div>
 <div class="modal" id="onbModal" hidden><div class="mbox onb" role="dialog" aria-label="Hoş geldin">
   <div class="onbHead"><img src="icon-192.png" alt="" class="onbFace"><div><b class="onbTitle">Merhaba! Ben Pabblo 👋</b><small>Senin çalışma arkadaşınım.</small></div></div>
   <div class="chips" id="onbLang" role="radiogroup" aria-label="Dil"><button type="button" class="chip sm" role="radio" data-lang="tr">🇹🇷 Türkçe</button><button type="button" class="chip sm" role="radio" data-lang="en">🇬🇧 English</button></div>
@@ -1174,7 +1194,7 @@ try{
   if(!raw){raw=localStorage.getItem(OLDKEY);fromOld=!!raw;}
   if(raw){
     var p=JSON.parse(raw);
-    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face','plan','talkOn'].forEach(function(k){if(k in p)state[k]=p[k];});
+    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face','plan','talkOn','fmode','habits','hdone','calView'].forEach(function(k){if(k in p)state[k]=p[k];});
     if(!p.v4)state.marbles=(Number(state.marbles)||0)+25;
     if(p.owned){['rooms','items','walls','floors','skins','acc','seasons','outfits'].forEach(function(k){if(Array.isArray(p.owned[k]))state.owned[k]=p.owned[k];});}
     if(p.look&&typeof p.look==='object')state.look=p.look;
@@ -1209,6 +1229,10 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}p
 var LANG=(state.lang==='en'||state.lang==='tr')?state.lang:(String(navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');
 var EN=window.PABBLO_EN||{};
 var PAT=[
+  [/^Yeni alışkanlık: (.+)\. Her gün birlikte takip ederiz!$/,function(m){return 'New habit: '+m[1]+'. We\'ll track it together every day!';}],
+  [/^Alışkanlığını unutma: (.+)$/,function(m){return 'Don\'t forget your habit: '+m[1];}],
+  [/^(\d+) bilye \((.+) ×([\d,]+)\)$/,function(m){return m[1]+' marbles ('+tr(m[2])+' ×'+m[3].replace(',','.')+')';}],
+  [/^(.+): ×([\d,]+) bilye\.(.*)$/,function(m){return tr(m[1])+': ×'+m[2].replace(',','.')+' marbles.'+(m[3]?' '+tr(m[3].trim()):'');}],
   [/^(.+) sana çok yakışır!$/,function(m){return tr(m[1])+' would look great on you!';}],
   [/^(.+) denemek ister misin\?$/,function(m){return 'Want to try the '+tr(m[1])+'?';}],
   [/^(.+) için (\d+) gün kaldı\. Bugün bir adım daha atalım!$/,function(m){return m[2]+' days left until '+m[1]+'. Let\'s take one more step today!';}],
@@ -1305,11 +1329,14 @@ function owns(kind,id){return state.owned[kind].indexOf(id)>-1;}
 function roomOwned(id){return owns('rooms',id);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 /* v2.3: Tam odak +%25 ekstra, Serbest modda yarı bilye */
+var MODES={free:{f:0.5,away:Infinity},normal:{f:1,away:60000},deep:{f:1.25,away:5000},iron:{f:1.5,away:5000,lock:true}};
 var MODE_F={deep:1.25,free:0.5};
+var MODE_N={free:'🌿 Serbest',normal:'⚖️ Dengeli',deep:'🔒 Tam odak',iron:'🔥 Demir irade'};
+function modeKey(m){if(typeof m==='string'&&MODES[m])return m;if(m===true)return 'deep';if(m===false)return 'free';return MODES[state.fmode]?state.fmode:(state.deep?'deep':'free');}
 function earnInfo(sec,deep){
-  if(deep===undefined)deep=state.deep;
-  var blocks=Math.floor(sec/300),base=blocks*3,mult=sec>=3600?2:(sec>=1500?1.5:1),mf=deep?MODE_F.deep:MODE_F.free;
-  return {blocks:blocks,base:base,mult:mult,mf:mf,deep:!!deep,total:Math.round(base*mult*mf),trial:false};
+  var mk=modeKey(deep);
+  var blocks=Math.floor(sec/300),base=blocks*3,mult=sec>=3600?2:(sec>=1500?1.5:1),mf=MODES[mk].f;
+  return {blocks:blocks,base:base,mult:mult,mf:mf,mode:mk,deep:mk==='deep'||mk==='iron',total:Math.round(base*mult*mf),trial:false};
 }
 function fmt(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;
   var mm=(m<10?'0':'')+m,ss=(r<10?'0':'')+r;return h>0?h+':'+mm+':'+ss:mm+':'+ss;}
@@ -3091,7 +3118,7 @@ function renderSummary(valid){
   $('startBtn').disabled=false;
   var e=earnInfo(state.dur),gain;
   if(e.total>0){
-    var tag=e.trial?' (test)':(e.deep?' (tam odak ekstrası dahil)':' (serbest mod, yarı bilye)');
+    var tag=e.trial?' (test)':' ('+MODE_N[e.mode]+' ×'+String(e.mf).replace('.',',')+')';
     gain='<span class="gain"><span class="marble" aria-hidden="true"></span>'+e.total+' bilye'+tag+'</span>';
   }else{gain='<span>5 dakikadan kısa seanslar bilye vermez</span>';}
   var daily='';if(state.lastBonus!==todayStr()){var sbp=streakBonusFor(streakNext());daily='<span class="gain">+'+(DAILY_BONUS+sbp)+' günün ilk seansı'+(sbp?' (seri dahil)':'')+'</span>';}
@@ -3105,7 +3132,7 @@ function readInputs(){
   if(tot<300||tot>MAX_SEC){renderSummary(false);return;}
   state.dur=tot;save();renderPresets();renderSummary(true);
 }
-function renderMode(){var b=$('modeSel').children;for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',String((b[i].getAttribute('data-mode')==='deep')===!!state.deep));}
+function renderMode(){var mk=modeKey();[].forEach.call(document.querySelectorAll('.modeSel [data-mode]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-mode')===mk));});}
 function renderSwitches(){renderMode();$('deepSwitch').setAttribute('aria-checked',String(state.deep));$('soundSwitch').setAttribute('aria-checked',String(state.sound));}
 
 /* ---- ev ve mağaza ---- */
@@ -3462,7 +3489,7 @@ function start(){
   if(pv)endPreview();
   chime([523,659]);
   var end=Date.now()+state.dur*1000;
-  state.active={end:end,total:state.dur,tag:state.tag,deep:!!state.deep,task:(state.task||'').trim(),kind:state.kind||''};save();doneNotif(end);
+  state.active={end:end,total:state.dur,tag:state.tag,deep:!!state.deep,mode:modeKey(),task:(state.task||'').trim(),kind:state.kind||''};save();doneNotif(end);
   beginRun(state.dur,end,false);
   startHooks();
 }
@@ -3473,7 +3500,8 @@ function beginRun(total,end,resumed){
   run.st='running';run.total=total;run.end=end;
   if(state.active&&state.active.deep===undefined)state.active.deep=!!state.deep;
   run.deep=state.active?!!state.active.deep:!!state.deep;
-  run.info=earnInfo(total,run.deep);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
+  run.mode=state.active&&state.active.mode?modeKey(state.active.mode):modeKey(run.deep);
+  run.info=earnInfo(total,run.mode);run.interval=run.info.trial?30:300;run.perBlock=run.info.trial?5:3;run.blocksTotal=run.info.trial?1:run.info.blocks;
   var el=total-Math.max(0,end-Date.now())/1000;
   run.dropped=resumed?Math.min(run.blocksTotal,Math.floor(Math.max(0,el)/run.interval)):0;
   $('liveTotal').textContent=run.info.base;$('liveMarbles').textContent=run.dropped*run.perBlock;$('fsTotal').textContent=run.info.base;
@@ -3527,7 +3555,7 @@ function finish(){
   var lines=['<p><b>'+gain+' bilye</b> cüzdanına eklendi. Konu: '+state.tag.replace(/</g,'&lt;')+'.</p>'];
   finExtra.forEach(function(l){lines.push(l);});
   if(run.info.mult>1)lines.push('<p>Uzun seans bonusu: %'+Math.round((run.info.mult-1)*100)+' dahil.</p>');
-  lines.push(run.info.deep?'<p>Tam odak ekstrası: %25 dahil.</p>':'<p>Serbest mod: bilyelerin yarısı. Tam odakla daha çok kazanırsın.</p>');
+  lines.push('<p>'+MODE_N[run.info.mode||'free']+': ×'+String(run.info.mf).replace('.',',')+' bilye.'+(run.info.mf<1.5?' Daha sıkı modla daha çok kazanırsın.':'')+'</p>');
   if(dailyGot)lines.push('<p>Günün ilk seansı: +'+DAILY_BONUS+' bilye dahil.'+(sb?' Seri bonusu ('+n+'. gün): +'+sb+'.':'')+'</p>');
   if(n>=2)lines.push('<p>'+n+' gündür üst üste odaklanıyorsun.</p>');
   if(claimableCount()>qBefore)lines.push('<p>Yeni görev tamamlandı. Ödülü İlerleme sekmesinden al.</p>');
@@ -3546,7 +3574,7 @@ function fail(why){
   stopTimers();run.st='failed';clearActive();save();
   g3('setMood','sad');g3('clearMarbles');chime([330,247]);
   $('resultMsg').innerHTML='';$('resFold').hidden=true;
-  $('resTop').innerHTML='<div class="resBig sad">😢</div><div><b>Pabblo üzüldü</b><small>'+(why==='tab'?'Uygulamadan 5 saniyeden uzun çıktın.':'Seansı yarıda bıraktın.')+' Bilye yok, tekrar deneyelim!</small></div>';
+  $('resTop').innerHTML='<div class="resBig sad">😢</div><div><b>Pabblo üzüldü</b><small>'+(why==='tab'?'Uygulamadan 5 saniyeden uzun çıktın.':why==='tab60'?'Uygulamadan 1 dakikadan uzun çıktın.':'Seansı yarıda bıraktın.')+' Bilye yok, tekrar deneyelim!</small></div>';
   $('againBtn').textContent='Tekrar dene · '+durText(state.dur);
   $('toRoomBtn').hidden=true;$('brkAfterRow').hidden=true;setPanels('result');$('hud').hidden=true;
   afterFailHooks();
@@ -3564,7 +3592,8 @@ function judgeAway(since,back){
   pauseInfo().then(function(pi){
     if(run.st!=='running')return;
     var locked=!!(pi&&pi.screenOff&&Math.abs((pi.at||0)-since)<15000);
-    if(run.deep&&away>5000&&!locked&&since<run.end){fail('tab');return;}
+    var M=MODES[run.mode||modeKey(run.deep)];
+    if(away>M.away&&(M.lock||!locked)&&since<run.end){fail(M.away>5000?'tab60':'tab');return;}
     if(Date.now()>=run.end)finish();else tick();
   });
 }
@@ -3631,8 +3660,8 @@ $('inH').addEventListener('input',readInputs);
 $('inM').addEventListener('input',readInputs);
 $('inH').addEventListener('change',function(){readInputs();if(!$('startBtn').disabled)renderInputs();});
 $('inM').addEventListener('change',function(){readInputs();if(!$('startBtn').disabled)renderInputs();});
-$('deepSwitch').addEventListener('click',function(){state.deep=!state.deep;save();renderSwitches();renderSummary(true);});
-$('modeSel').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||run.st==='running')return;state.deep=(b.getAttribute('data-mode')==='deep');save();renderSwitches();renderSummary(true);chime([660]);});
+$('deepSwitch').addEventListener('click',function(){state.deep=!state.deep;state.fmode=state.deep?'deep':'free';save();renderSwitches();renderSummary(true);});
+document.addEventListener('click',function(e){var b=e.target.closest('.modeSel [data-mode]');if(!b||run.st==='running')return;var mk=b.getAttribute('data-mode');state.fmode=mk;state.deep=(mk==='deep'||mk==='iron');save();renderSwitches();renderSummary(true);chime([660]);var M={free:'Rahat çalış, istersen çıkabilirsin.',normal:'Dengeli mod: 1 dakikaya kadar çıkabilirsin.',deep:'Tam odak! Çıkarsan seans biter.',iron:'Demir irade! Ekranı kilitlemek de yok.'};say(M[mk]);});
 $('soundSwitch').addEventListener('click',function(){state.sound=!state.sound;save();renderSwitches();if(state.sound)chime([660]);});
 $('startBtn').addEventListener('click',start);
 $('giveUpBtn').addEventListener('click',function(){$('giveUpRow').hidden=true;$('confirmRow').hidden=false;});
@@ -3670,24 +3699,11 @@ function renderMain(){
   $('mainStart').textContent='▶ Odaklan · '+durText(state.dur);
   var gc=$('goalCard');if(gc&&gc.parentNode!==$('mainGoalSlot')){$('mainGoalSlot').appendChild(gc);var gd=gc.querySelector('details');if(gd)gd.open=true;}
   var ec=$('examCard');if(ec&&ec.parentNode!==$('mainExamSlot'))$('mainExamSlot').appendChild(ec);
-  renderGoal();renderTry();if(typeof renderPlan==='function')renderPlan();
+  renderGoal();renderTry();if(typeof renderPlan==='function')renderPlan();if(typeof renderHabits==='function')renderHabits();
   $('mcFood').style.width=Math.round(state.care.food)+'%';$('mcJoy').style.width=Math.round(state.care.joy)+'%';
 }
 $('tabMain').addEventListener('click',function(){tab('main');});
-$('mainStart').addEventListener('click',function(){
-  if(run.st==='running'){tab('focus');return;}
-  $('askSub').textContent=tr('Süre')+': '+durText(state.dur)+(state.task?' · '+state.task:'');
-  [].forEach.call(document.querySelectorAll('[data-ask]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-ask')==='deep')===!!state.deep));});
-  $('askMode').hidden=false;
-});
-$('askCancel').addEventListener('click',function(){$('askMode').hidden=true;});
-$('askMode').addEventListener('click',function(e){
-  if(e.target===$('askMode')){$('askMode').hidden=true;return;}
-  var b=e.target.closest('[data-ask]');if(!b)return;
-  state.deep=(b.getAttribute('data-ask')==='deep');save();$('askMode').hidden=true;
-  if(typeof renderMode==='function')renderMode();renderSwitches();renderSummary(true);
-  tab('focus');if(run.st!=='idle'&&run.st!=='running'&&typeof resetSession==='function')resetSession();setTimeout(start,250);
-});
+$('mainStart').addEventListener('click',function(){tab('focus');if(run.st==='running')return;if(run.st!=='idle'&&typeof resetSession==='function')resetSession();setTimeout(start,250);});
 $('tryNext').addEventListener('click',function(){nextTry();renderTry();chime([523]);});
 $('tryGo').addEventListener('click',function(){
   if(!tryPick)return;var k=tryPick.kind,id=tryPick.it.id;
@@ -3761,22 +3777,38 @@ function renderKindCharts(){
 function renderFaces(){var f=state.face||'mutlu';[].forEach.call(document.querySelectorAll('.faceGrid [data-face]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-face')===f));});}
 var FACE_SAY={mutlu:'Bugün çok mutluyum!',ciddi:'Ciddi moddayım, hadi çalışalım.',heyecanli:'Çok heyecanlıyım!',uzgun:'Biraz üzgünüm, bir seansla neşelenirim.',sakaci:'Hihi, hazırım!',uykulu:'Biraz uykum var...',saskin:'Vay, bu ne?',sevimli:'Seni seviyorum!'};
 document.addEventListener('click',function(e){var b=e.target.closest('.faceGrid [data-face]');if(!b)return;var f=b.getAttribute('data-face');state.face=f;save();g3('setFace',f);renderFaces();g3('hop');say(FACE_SAY[f]||'');chime([660]);});
+var DAYS_TR=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 /* ---- v2.10 Plan / takvim / yapılacaklar ---- */
 if(!state.plan||typeof state.plan!=='object')state.plan={};
 var calM=new Date();calM.setDate(1);var calSel=todayStr();
 var MONN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 function planOf(k){return state.plan[k]||[];}
 function examKey(){if(!state.exam||!/^\d{4}-\d{2}-\d{2}$/.test(state.exam.date))return '';var q=state.exam.date.split('-');return (+q[0])+'-'+(+q[1])+'-'+(+q[2]);}
+var calView=(state.calView==='d'||state.calView==='w')?state.calView:'m';
+function calBtn(d,k,ek,tk,out,wk){var pl=planOf(k),r=state.days[k],open=pl.filter(function(x){return !x.d;}).length;
+  var cls=(out?'out ':'')+(r&&r.min>0?'st ':'')+(k===tk?'td':'');
+  return '<button type="button" data-day="'+k+'" class="'+cls+'" aria-pressed="'+(k===calSel)+'">'+d.getDate()+(wk?(open?'<i class="cnt">'+open+'</i>':''):(open?'<i class="dot"></i>':''))+(k===ek?'<i class="ex">🎯</i>':'')+'</button>';}
 function renderCal(){
+  [].forEach.call($('calViewSel').children,function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-v')===calView));});
+  var g=$('calGrid'),tk=todayStr(),ek=examKey(),h='',wd=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  g.classList.toggle('wkv',calView==='w');g.hidden=calView==='d';
+  if(calView==='d'){var sd=parseDK(calSel);$('calTitle').textContent=sd.getDate()+' '+tr(MONN[sd.getMonth()])+' · '+tr(DAYS_TR[sd.getDay()]);g.innerHTML='';return;}
+  wd.forEach(function(w){h+='<span class="wd">'+tr(w)+'</span>';});
+  if(calView==='w'){var c=parseDK(calSel),st=new Date(c.getFullYear(),c.getMonth(),c.getDate()-((c.getDay()+6)%7)),en=new Date(st.getFullYear(),st.getMonth(),st.getDate()+6);
+    $('calTitle').textContent=st.getDate()+' '+tr(MONN[st.getMonth()]).slice(0,3)+' – '+en.getDate()+' '+tr(MONN[en.getMonth()]).slice(0,3);
+    for(var j=0;j<7;j++){var dd=new Date(st.getFullYear(),st.getMonth(),st.getDate()+j);h+=calBtn(dd,dk(dd),ek,tk,false,true);}
+    g.innerHTML=h;return;}
   var y=calM.getFullYear(),m=calM.getMonth();$('calTitle').textContent=tr(MONN[m])+' '+y;
-  var h='',wd=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];wd.forEach(function(w){h+='<span class="wd">'+tr(w)+'</span>';});
-  var first=new Date(y,m,1),off=(first.getDay()+6)%7,d0=new Date(y,m,1-off),tk=todayStr(),ek=examKey();
-  for(var i=0;i<42;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);if(i>=35&&d.getMonth()!==m)break;var k=dk(d),pl=planOf(k),r=state.days[k];
-    var cls=(d.getMonth()!==m?'out ':'')+(r&&r.min>0?'st ':'')+(k===tk?'td':'');
-    h+='<button type="button" data-day="'+k+'" class="'+cls+'" aria-pressed="'+(k===calSel)+'">'+d.getDate()+(pl.some(function(x){return !x.d;})?'<i class="dot"></i>':'')+(k===ek?'<i class="ex">🎯</i>':'')+'</button>';}
-  $('calGrid').innerHTML=h;
+  var first=new Date(y,m,1),off=(first.getDay()+6)%7,d0=new Date(y,m,1-off);
+  for(var i=0;i<42;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);if(i>=35&&d.getMonth()!==m)break;h+=calBtn(d,dk(d),ek,tk,d.getMonth()!==m,false);}
+  g.innerHTML=h;
 }
-function dayLabel(k){var t=todayStr();if(k===t)return tr('Bugün');var d=parseDK(k),df=dayDiff(t,k);if(df===1)return tr('Yarın');if(df===-1)return tr('Dün');return d.getDate()+' '+tr(MONN[d.getMonth()])+' · '+tr(DAYN[d.getDay()]);}
+function calStep(n){
+  if(calView==='m'){calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);renderCal();return;}
+  var c=parseDK(calSel);c.setDate(c.getDate()+n*(calView==='w'?7:1));calSel=dk(c);calM=new Date(c.getFullYear(),c.getMonth(),1);renderPlan();
+}
+$('calViewSel').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;calView=b.getAttribute('data-v');state.calView=calView;save();var c=parseDK(calSel);calM=new Date(c.getFullYear(),c.getMonth(),1);renderPlan();});
+function dayLabel(k){var t=todayStr();if(k===t)return tr('Bugün');var d=parseDK(k),df=dayDiff(t,k);if(df===1)return tr('Yarın');if(df===-1)return tr('Dün');return d.getDate()+' '+tr(MONN[d.getMonth()])+' · '+tr(DAYS_TR[d.getDay()]);}
 function todoHTML(k,list){
   if(!list.length)return '<li class="empty">'+tr(k===todayStr()?'Bugün için plan yok. Bir iş ekle!':'Bu gün için plan yok.')+'</li>';
   return list.map(function(x,i){return '<li class="'+(x.d?'done':'')+'" data-k="'+k+'" data-i="'+i+'"><button type="button" class="ck" data-act="ck" aria-label="'+tr('Tamamlandı')+'">'+(x.d?'✓':'')+'</button><span>'+esc(x.t)+'</span>'+(x.d?'':'<button type="button" class="go" data-act="go">▶ '+tr('Başla')+'</button>')+'<button type="button" class="del" data-act="del" aria-label="'+tr('Sil')+'">✕</button></li>';}).join('');
@@ -3793,8 +3825,8 @@ $('todoIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.prevent
 $('mainTodoAdd').addEventListener('click',function(){addTodo(todayStr(),$('mainTodoIn'));});
 $('mainTodoIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTodo(todayStr(),$('mainTodoIn'));}});
 $('calGrid').addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b)return;calSel=b.getAttribute('data-day');var d=parseDK(calSel);if(d.getMonth()!==calM.getMonth()){calM=new Date(d.getFullYear(),d.getMonth(),1);}renderPlan();});
-$('calPrev').addEventListener('click',function(){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal();});
-$('calNext').addEventListener('click',function(){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal();});
+$('calPrev').addEventListener('click',function(){calStep(-1);});
+$('calNext').addEventListener('click',function(){calStep(1);});
 $('calToday').addEventListener('click',function(){calM=new Date();calM.setDate(1);calSel=todayStr();renderPlan();});
 $('mainPlanGo').addEventListener('click',function(){tab('focus');calM=new Date();calM.setDate(1);calSel=todayStr();renderPlan();setTimeout(function(){$('planCard').scrollIntoView({behavior:'smooth',block:'start'});},120);});
 document.addEventListener('click',function(e){
@@ -3805,6 +3837,47 @@ document.addEventListener('click',function(e){
 });
 function planPrune(){var t=todayStr(),ks=Object.keys(state.plan);ks.forEach(function(k){if(!state.plan[k]||!state.plan[k].length||dayDiff(k,t)>120)delete state.plan[k];});}
 planPrune();
+
+/* ---- v2.11 Alışkanlık takibi ---- */
+if(!Array.isArray(state.habits))state.habits=[];if(!state.hdone||typeof state.hdone!=='object')state.hdone={};
+var HAB_SUG=['💧 Su iç','📖 Kitap oku','🏃 Yürüyüş','🧘 Meditasyon','📵 Telefonsuz 1 saat','🛏️ Erken uyu','🇬🇧 İngilizce kelime','🍎 Sağlıklı beslen'];
+function habOn(k,id){return (state.hdone[k]||[]).indexOf(id)>-1;}
+function habToggle(k,id){var a=state.hdone[k]||(state.hdone[k]=[]),i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);if(!a.length)delete state.hdone[k];save();return i<0;}
+function habStreak(id){var n=0,d=new Date();if(!habOn(dk(d),id))d.setDate(d.getDate()-1);while(habOn(dk(d),id)){n++;d.setDate(d.getDate()-1);}return n;}
+function habAddName(v){v=(v||'').trim().slice(0,24);if(!v)return;if(state.habits.length>=12){say('En fazla 12 alışkanlık ekleyebilirsin.');return;}
+  if(state.habits.some(function(h){return h.n.toLocaleLowerCase()===v.toLocaleLowerCase();}))return;
+  state.habits.push({id:'h'+Date.now().toString(36),n:v});save();renderHabits();chime([587,784]);say('Yeni alışkanlık: '+v+'. Her gün birlikte takip ederiz!');}
+function renderHabits(){
+  if(!$('habToday'))return;var tk=todayStr();
+  $('habToday').innerHTML=state.habits.length?state.habits.map(function(h){var on=habOn(tk,h.id),st=habStreak(h.id);return '<button type="button" data-hab="'+h.id+'" aria-pressed="'+on+'">'+(on?'✅':'⬜')+' '+esc(h.n)+(st>1?' <small>🔥'+st+'</small>':'')+'</button>';}).join(''):'<span class="empty">'+tr('Henüz alışkanlık yok. Aşağıdan seç ya da kendin yaz.')+'</span>';
+  var have=state.habits.map(function(h){return h.n;});
+  $('habSug').innerHTML=HAB_SUG.filter(function(x){return have.indexOf(tr(x))<0&&have.indexOf(x)<0;}).slice(0,state.habits.length?3:8).map(function(x){return '<button type="button" data-sug="'+esc(x)+'">+ '+esc(tr(x))+'</button>';}).join('');
+  renderHabTable();
+}
+function renderHabTable(){
+  if(!$('habTbl'))return;var tk=todayStr(),days=[],i;
+  for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d);}
+  if(!state.habits.length){$('habTbl').style.gridTemplateColumns='1fr';$('habTbl').innerHTML='<span style="color:var(--muted);font-weight:700">'+tr('Ana menüden bir alışkanlık ekle, burada tablo ve grafik olarak takip et.')+'</span>';$('habChart').innerHTML='';$('habStats').innerHTML='';$('habPct').textContent='';return;}
+  var h='<span></span>'+days.map(function(d){return '<span class="hd">'+tr(DAYS_TR[d.getDay()])+'<br>'+d.getDate()+'</span>';}).join('');
+  state.habits.forEach(function(x){h+='<span class="hn"><button type="button" data-hdel="'+x.id+'" aria-label="'+tr('Sil')+'">✕</button>'+esc(x.n)+'</span>';days.forEach(function(d){var k=dk(d),on=habOn(k,x.id);h+='<button type="button" class="hc'+(on?' on':'')+(k===tk?' td':'')+'" data-hk="'+k+'" data-hid="'+x.id+'" aria-pressed="'+on+'">'+(on?'✓':'')+'</button>';});});
+  $('habTbl').style.gridTemplateColumns='minmax(70px,1.6fr) repeat(7,minmax(0,1fr))';$('habTbl').innerHTML=h;
+  var ch='',tot=0,n=state.habits.length;
+  for(i=13;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var kk=dk(dd),c=state.habits.filter(function(x){return habOn(kk,x.id);}).length,pc=Math.round(c/n*100);tot+=pc;ch+='<div title="'+pc+'%"><i style="height:'+Math.max(2,pc)+'%"></i><span>'+dd.getDate()+'</span></div>';}
+  $('habChart').innerHTML=ch;
+  var td=state.habits.filter(function(x){return habOn(tk,x.id);}).length;$('habPct').textContent=tr('Bugün')+' '+td+'/'+n;
+  $('habStats').innerHTML=state.habits.map(function(x){var c=0;for(var j=0;j<30;j++){var q=new Date();q.setDate(q.getDate()-j);if(habOn(dk(q),x.id))c++;}var p=Math.round(c/30*100),st=habStreak(x.id);return '<div class="habRow"><span style="min-width:0;flex:0 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.n)+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span>'+c+'/30'+(st?' · 🔥'+st:'')+'</span></div>';}).join('');
+}
+$('habAdd').addEventListener('click',function(){habAddName($('habIn').value);$('habIn').value='';});
+$('habIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();habAddName($('habIn').value);$('habIn').value='';}});
+$('habGo').addEventListener('click',function(){tab('prog');setTimeout(function(){renderHabTable();$('habCard').scrollIntoView({behavior:'smooth',block:'start'});},150);});
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-hab]');if(t){var on=habToggle(todayStr(),t.getAttribute('data-hab'));renderHabits();if(on){chime([523,784]);g3('hop');var all=state.habits.every(function(x){return habOn(todayStr(),x.id);});say(all?'Bugünkü tüm alışkanlıklar tamam! Süpersin.':'Harika, işaretledim!');}return;}
+  t=e.target.closest('[data-sug]');if(t){habAddName(tr(t.getAttribute('data-sug')));return;}
+  t=e.target.closest('[data-hk]');if(t){habToggle(t.getAttribute('data-hk'),t.getAttribute('data-hid'));renderHabits();chime([587]);return;}
+  t=e.target.closest('[data-hdel]');if(t){var id=t.getAttribute('data-hdel'),hb=state.habits.filter(function(x){return x.id===id;})[0];if(!hb)return;if(t.getAttribute('data-sure')!=='1'){t.setAttribute('data-sure','1');t.textContent=tr('Sil?');setTimeout(function(){if(t.isConnected){t.removeAttribute('data-sure');t.textContent='✕';}},2500);return;}
+    state.habits=state.habits.filter(function(x){return x.id!==id;});for(var k in state.hdone){state.hdone[k]=state.hdone[k].filter(function(z){return z!==id;});if(!state.hdone[k].length)delete state.hdone[k];}save();renderHabits();}
+});
+(function(){var t=todayStr();for(var k in state.hdone){if(dayDiff(k,t)>400)delete state.hdone[k];}})();
 
 /* ---- v2.10 Pabblo kendi kendine konuşur (seçilen yüze göre) ---- */
 var CHAT={
@@ -3821,6 +3894,7 @@ function smartLine(){
   var tk=todayStr(),pl=planOf(tk),left=pl.filter(function(x){return !x.d;});
   if(left.length&&Math.random()<0.5)return Math.random()<0.5?'Listende '+left.length+' iş var. Sıradaki: '+left[0].t:'Hadi şunu bitirelim: '+left[0].t;
   var ed=typeof examDays==='function'?examDays():null;if(ed!==null&&ed>0&&Math.random()<0.4)return state.exam.name+' için '+ed+' gün kaldı. Bugün bir adım daha atalım!';
+  var hl=(state.habits||[]).filter(function(x){return !habOn(tk,x.id);});if(hl.length&&Math.random()<0.4)return 'Alışkanlığını unutma: '+hl[0].n;
   if(!todayMin()&&Math.random()<0.5)return 'Bugün henüz çalışmadın. Kısa bir seans yapalım mı?';
   return '';
 }
@@ -3836,7 +3910,7 @@ function chatTick(){
 setInterval(chatTick,5000);window.pabbloChat=function(){chatNext=0;chatTick();};
 function renderTalkSw(){$('talkSwitch').setAttribute('aria-checked',String(state.talkOn!==false));}
 $('talkSwitch').addEventListener('click',function(){state.talkOn=state.talkOn===false;save();renderTalkSw();if(state.talkOn)say('Yaşasın, konuşabilirim!');});
-renderTalkSw();renderPlan();
+renderTalkSw();renderPlan();renderHabits();renderMode();
 g3('setFace',state.face||'mutlu');renderFaces();
 $('tabFocus').addEventListener('click',function(){tab('focus');});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
@@ -4078,6 +4152,7 @@ var progRange=7;
 var DAYN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 function renderProg(){
   if($('viewProg').hidden)return;
+  if(typeof renderHabTable==='function')renderHabTable();
   var t=todayStr(),n=streakNow(),sn=streakNext(),i,d,k,h;
   var dots='';
   for(i=6;i>=0;i--){d=new Date();d.setDate(d.getDate()-i);k=dk(d);dots+='<i class="'+((state.days[k]&&state.days[k].min>0)?'on':'')+'" title="'+k+'">'+tr(DAYN[d.getDay()]).charAt(0)+'</i>';}
