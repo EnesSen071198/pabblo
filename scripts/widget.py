@@ -210,15 +210,17 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
         for (int id : ids) m.updateAppWidget(id, build(c));
     }}
 
-    static String fmt(int min) {{
-        if (min < 60) return min + " dk";
+    static String fmt(int min, boolean en) {{
+        String dk = en ? " min" : " dk", sa = en ? " h" : " sa";
+        if (min < 60) return min + dk;
         int h = min / 60, r = min % 60;
-        return r == 0 ? h + " sa" : h + " sa " + r + " dk";
+        return r == 0 ? h + sa : h + sa + " " + r + dk;
     }}
 
     static RemoteViews build(Context c) {{
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_pabblo);
         int min = 0, goal = 120, streak = 0, marbles = 0;
+        boolean en = false;
         try {{
             String js = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).getString("json", "");
             if (js.length() > 0) {{
@@ -227,18 +229,20 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
                 goal = Math.max(1, o.optInt("goal", 120));
                 streak = o.optInt("streak", 0);
                 marbles = o.optInt("marbles", 0);
+                en = "en".equals(o.optString("lang", "tr"));
                 String today = new SimpleDateFormat("yyyy-M-d", Locale.US).format(new Date());
                 if (!today.equals(o.optString("day", today))) min = 0;
             }}
         }} catch (Exception e) {{ }}
-        v.setTextViewText(R.id.w_streak, "\\uD83D\\uDD25 " + streak + " gün seri");
-        v.setTextViewText(R.id.w_marbles, marbles + " bilye");
-        v.setTextViewText(R.id.w_goal, "Bugün " + fmt(min) + " / " + fmt(goal));
+        v.setTextViewText(R.id.w_streak, "\\uD83D\\uDD25 " + streak + (en ? " day streak" : " gün seri"));
+        v.setTextViewText(R.id.w_marbles, marbles + (en ? " marbles" : " bilye"));
+        v.setTextViewText(R.id.w_goal, (en ? "Today " : "Bugün ") + fmt(min, en) + " / " + fmt(goal, en));
         v.setProgressBar(R.id.w_bar, 100, Math.min(100, min * 100 / goal), false);
-        String msg = min >= goal ? "Hedef tamam!" : (min == 0 ? "Seni bekliyor" : "Devam et!");
+        String msg = en ? (min >= goal ? "Goal done!" : (min == 0 ? "Waiting for you" : "Keep going!"))
+                        : (min >= goal ? "Hedef tamam!" : (min == 0 ? "Seni bekliyor" : "Devam et!"));
         boolean happy = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).getBoolean("happy", true);
         v.setImageViewResource(R.id.w_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
-        if (!happy) msg = "Seni özledim...";
+        if (!happy) msg = en ? "I missed you..." : "Seni özledim...";
         v.setTextViewText(R.id.w_msg, msg);
         Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (i != null) {{

@@ -71,3 +71,35 @@ if __name__ == '__main__':
     else:
         sad.save('/tmp/pabblo-sad.png')
     print('moods ok')
+
+
+def notif_icon(n):
+    """Bildirim çubuğu için beyaz Pabblo silueti (Android tek renk ister)."""
+    S = 8
+    W = n * S
+    im = Image.new('L', (W, W), 0)
+    d = ImageDraw.Draw(im)
+    u = W / 24.0
+    q = lambda *v: [x * u for x in v]
+    d.ellipse(q(3.5, 7, 20.5, 22.5), fill=255)          # gövde
+    d.line(q(12, 7.5, 12, 4), fill=255, width=int(1.6 * u))  # filiz
+    d.ellipse(q(6.5, 2, 12, 5.2), fill=255)
+    d.ellipse(q(12, 2, 17.5, 5.2), fill=255)
+    d.ellipse(q(8, 12.5, 10.2, 15.2), fill=0)            # gözler
+    d.ellipse(q(13.8, 12.5, 16, 15.2), fill=0)
+    d.arc(q(9.5, 14.5, 14.5, 18.5), start=20, end=160, fill=0, width=int(1.2 * u))  # gülümseme
+    a = im.resize((n, n), Image.LANCZOS)
+    out = Image.new('RGBA', (n, n), (255, 255, 255, 0))
+    out.putalpha(a)
+    return out
+
+
+if __name__ == '__main__':
+    res = 'android/app/src/main/res'
+    if os.path.isdir(res):
+        for k, n in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
+            os.makedirs(f'{res}/drawable-{k}', exist_ok=True)
+            notif_icon(n).save(f'{res}/drawable-{k}/ic_stat_pabblo.png')
+        print('notif icon ok')
+    else:
+        notif_icon(96).save('/tmp/ic_stat.png')
