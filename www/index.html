@@ -506,6 +506,35 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .todCol{flex:1;width:70%;display:flex;align-items:flex-end;background:var(--surface2);border-radius:12px;overflow:hidden}
 .todCol i{display:block;width:100%;background:linear-gradient(180deg,#9B6CFF,#5B6CFF);border-radius:12px}
 .tod span{font-size:.72rem;font-weight:800;color:var(--muted);text-align:center}
+.planCard .calHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.planCard .calHead b{font-size:1rem}
+.planCard .calHead button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;width:38px;height:34px;font-size:1.2rem;font-weight:900;cursor:pointer}
+.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.calGrid .wd{font-size:.68rem;font-weight:800;color:var(--muted);padding:2px 0}
+.calGrid button{position:relative;border:0;background:transparent;color:var(--fg);font-weight:800;font-size:.85rem;height:36px;border-radius:10px;cursor:pointer;padding:0}
+.calGrid button.out{opacity:.3}
+.calGrid button.st{background:color-mix(in srgb,#2DBE60 18%,transparent)}
+.calGrid button.td{box-shadow:0 0 0 2px var(--accent) inset}
+.calGrid button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.calGrid button .dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#FF8A3D}
+.calGrid button .ex{position:absolute;right:1px;top:-2px;font-size:.62rem}
+.calLeg{display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;color:var(--muted);font-weight:700}
+.calLeg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.todo li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface)}
+.todo li .ck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--accent);background:transparent;color:#fff;font-weight:900;cursor:pointer;padding:0}
+.todo li.done .ck{background:var(--accent)}
+.todo li span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.todo li.done span{text-decoration:line-through;opacity:.55}
+.todo li .go,.todo li .del{flex:none;border:0;background:transparent;color:var(--accent);font-weight:900;cursor:pointer;font-size:.8rem;padding:4px 6px}
+.todo li .del{color:var(--muted);font-size:1rem}
+.todo .empty{justify-content:center;color:var(--muted);font-weight:700;font-size:.85rem;border-style:dashed}
+.todoAdd{display:flex;gap:6px}.todoAdd input{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-weight:700;background:var(--surface);color:var(--fg)}
+.planDay{font-weight:900;font-size:.9rem}
+.talk{position:fixed;left:12px;top:calc(var(--topH,64px) + 4px);z-index:60;max-width:min(82vw,420px);background:#fff;color:#2B2F73;padding:9px 14px;border-radius:16px;font-weight:800;font-size:.9rem;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
+.talk.on{opacity:1;transform:none}
+.talk:before{content:"";position:absolute;left:22px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
+.faceGrid.mini{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.faceGrid.mini button{padding:6px 0}.faceGrid.mini button span{display:none}
 .faceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
 .faceGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font-weight:800;font-size:.7rem;cursor:pointer}
 .faceGrid button i{font-style:normal;font-size:1.4rem;line-height:1.1}
@@ -516,6 +545,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 <body>
 
 <div class="app">
+  <div class="talk" id="talk" aria-live="polite"></div>
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="28" rx="9" ry="2" fill="#D9D0FF"/><circle cx="16" cy="17" r="11" fill="#8FEA5A"/><ellipse cx="12" cy="12" rx="4" ry="2.6" fill="#D6FFB0" opacity=".85"/><path d="M16 6.5V3.5" stroke="#2DBE60" stroke-width="2" stroke-linecap="round"/><path d="M16 5.5c-3-2.6-6-1.4-6.5-.2 2.6 1.6 5 .8 6.5.2zM16 5.5c3-2.6 6-1.4 6.5-.2-2.6 1.6-5 .8-6.5.2z" fill="#2DBE60"/><circle cx="12" cy="17.5" r="1.9" fill="#3A3F8F"/><circle cx="20" cy="17.5" r="1.9" fill="#3A3F8F"/><circle cx="12.6" cy="16.9" r=".6" fill="#fff"/><circle cx="20.6" cy="16.9" r=".6" fill="#fff"/><path d="M13.2 21.4q2.8 2.2 5.6 0" stroke="#3A3F8F" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="9.3" cy="20.6" r="1.7" fill="#FFB3D1" opacity=".8"/><circle cx="22.7" cy="20.6" r="1.7" fill="#FFB3D1" opacity=".8"/></svg></span><span class="bt"><b>Pabblo</b><small>Study Buddy</small></span></div>
     <nav class="tabs" role="tablist" aria-label="Bölümler">
@@ -569,6 +599,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
           <button class="btn big-cta" id="mainStart" type="button">▶ Odaklan</button>
         </div>
         <div id="mainGoalSlot"></div>
+        <div class="card stack" id="mainPlan"><div class="row2"><div class="eyebrow" style="margin:0">📝 Bugünün planı</div><button type="button" class="btn ghost sm" id="mainPlanGo">Takvim</button></div><ul class="todo" id="mainTodo"></ul><div class="todoAdd"><input id="mainTodoIn" maxlength="50" placeholder="Bugün ne yapacaksın?" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="mainTodoAdd">Ekle</button></div></div>
         <div class="card stack" id="faceCard"><div class="eyebrow" style="margin:0">Pabblo'nun yüzü</div><div class="faceGrid" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div></div>
         <div class="card stack" id="tryCard">
           <div class="eyebrow" style="margin:0">Pabblo'ya dene</div>
@@ -605,7 +636,19 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <div class="brk"><button type="button" class="btn sm" id="examSave">Kaydet</button><button type="button" class="btn ghost sm" id="examCancel">Vazgeç</button><button type="button" class="btn ghost sm" id="examDel" hidden>Kaldır</button></div>
           </div>
         </div>
+        <div class="card stack planCard" id="planCard">
+          <div class="row2"><div class="eyebrow" style="margin:0">📅 Planım</div><button type="button" class="btn ghost sm" id="calToday">Bugün</button></div>
+          <div class="calHead"><button type="button" id="calPrev" aria-label="Önceki ay">&#8249;</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Sonraki ay">&#8250;</button></div>
+          <div class="calGrid" id="calGrid"></div>
+          <div class="calLeg"><span><i style="background:#FF8A3D"></i>Planı var</span><span><i style="background:#2DBE60;opacity:.5"></i>Çalıştın</span><span>🎯 Sınav</span></div>
+          <div class="planDay" id="planDay"></div>
+          <ul class="todo" id="todoList"></ul>
+          <div class="todoAdd"><input id="todoIn" maxlength="50" placeholder="örn. 20 paragraf sorusu" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="todoAdd">Ekle</button></div>
+        </div>
         <div class="card stack" id="setup">
+          <div class="eyebrow" style="margin:0">Pabblo'nun modu</div>
+          <div class="faceGrid mini" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div>
+
           <div class="row2"><div class="eyebrow" style="margin:0">Çalışma türü</div><small class="todayLine" id="todayLine"></small></div>
           <div class="kindGrid" id="kindGrid" role="radiogroup" aria-label="Çalışma türü">
             <button type="button" role="radio" data-k="ders" data-s="1500"><i>📚</i><b>Ders</b><small>25 dk</small></button>
@@ -856,7 +899,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 <div class="modal" id="setModal" hidden><div class="mbox" role="dialog" aria-label="Ayarlar">
   <div class="row2"><b style="font-family:var(--font-display);font-size:1.2rem">Ayarlar</b><button type="button" class="btn ghost sm" id="setClose">Kapat</button></div>
   <div class="setCat"><i aria-hidden="true">🎨</i>Görünüm</div>
-  <div class="card stack"><label class="taskIn" for="setName">Pabblo sana nasıl hitap etsin?<input id="setName" maxlength="20" placeholder="Adın ya da takma adın"></label></div>
+  <div class="card stack"><label class="taskIn" for="setName">Pabblo sana nasıl hitap etsin?<input id="setName" maxlength="20" placeholder="Adın ya da takma adın"></label><button class="switch" id="talkSwitch" type="button" role="switch" aria-checked="true"><span class="knob"></span><span><b>Pabblo kendi kendine konuşsun</b><small>Seçtiğin yüze göre arada şaka yapar, esner, seni hatırlatır.</small></span></button></div>
   <div class="card stack"><div class="eyebrow" style="margin:0">Dil · Language</div><div class="chips" id="langChips" role="radiogroup" aria-label="Dil"><button type="button" class="chip" role="radio" data-lang="tr">🇹🇷 Türkçe</button><button type="button" class="chip" role="radio" data-lang="en">🇬🇧 English</button></div></div>
   <div class="card stack"><div class="eyebrow" style="margin:0">Tema</div><div class="themes" id="themeGrid" role="radiogroup" aria-label="Tema"></div></div>
   <div class="setCat"><i aria-hidden="true">⏱️</i>Odak seansı</div>
@@ -1125,7 +1168,7 @@ try{
   if(!raw){raw=localStorage.getItem(OLDKEY);fromOld=!!raw;}
   if(raw){
     var p=JSON.parse(raw);
-    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face'].forEach(function(k){if(k in p)state[k]=p[k];});
+    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face','plan','talkOn'].forEach(function(k){if(k in p)state[k]=p[k];});
     if(!p.v4)state.marbles=(Number(state.marbles)||0)+25;
     if(p.owned){['rooms','items','walls','floors','skins','acc','seasons','outfits'].forEach(function(k){if(Array.isArray(p.owned[k]))state.owned[k]=p.owned[k];});}
     if(p.look&&typeof p.look==='object')state.look=p.look;
@@ -1160,6 +1203,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}p
 var LANG=(state.lang==='en'||state.lang==='tr')?state.lang:(String(navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');
 var EN=window.PABBLO_EN||{};
 var PAT=[
+  [/^(.+) sana çok yakışır!$/,function(m){return tr(m[1])+' would look great on you!';}],
+  [/^(.+) denemek ister misin\?$/,function(m){return 'Want to try the '+tr(m[1])+'?';}],
+  [/^(.+) için (\d+) gün kaldı\. Bugün bir adım daha atalım!$/,function(m){return m[2]+' days left until '+m[1]+'. Let\'s take one more step today!';}],
+  [/^Listende (\d+) iş var\. Sıradaki: (.+)$/,function(m){return 'You have '+m[1]+' tasks on your list. Next: '+m[2];}],
+  [/^Hadi şunu bitirelim: (.+)$/,function(m){return 'Let\'s finish this: '+m[1];}],
+  [/^Tamam, şimdi buna odaklanalım: (.+)$/,function(m){return 'OK, let\'s focus on this now: '+m[1];}],
+  [/^(.+) hâlâ yok mu\?$/,function(m){return 'Still no '+tr(m[1])+'?';}],
+  [/^(.+) odana çok yakışır!$/,function(m){return tr(m[1])+' would look great in your room!';}],
+  [/^(\d+) (Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık) · (\S+)(?: · (\d+)\/(\d+) tamam)?$/,function(m){return tr(m[2])+' '+m[1]+' · '+tr(m[3])+(m[4]?' · '+m[4]+'/'+m[5]+' done':'');}],
+  [/^(Bugün|Yarın|Dün) · (\d+)\/(\d+) tamam$/,function(m){return tr(m[1])+' · '+m[2]+'/'+m[3]+' done';}],
   [/^Tamam, artık sana (.+) diyeceğim!$/,function(m){return 'OK, I\'ll call you '+m[1]+'!';}],
   [/^Sonraki bilyelere ([\d:]+) var\.( Bonus seans sonunda eklenir\.)?$/,function(m){return 'Next marbles in '+m[1]+'.'+(m[2]?' Bonus is added at the end.':'');}],
   [/^(\d{4}-\d+-\d+): (.+)$/,function(m){return m[1]+': '+tr(m[2]);}],
@@ -1275,7 +1328,9 @@ function chime(notes){
 var toastT=null,bubbleT=null;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
 function nm(){return (state.name||'').trim();}
-function say(msg){var b=$('bubble');msg=tr(msg);var n=nm();if(n&&msg.indexOf(n)<0&&Math.random()<0.45&&msg.length>1&&msg.charAt(1)===msg.charAt(1).toLowerCase()&&msg.charAt(0)!=='"'){msg=n+', '+msg.charAt(0).toLocaleLowerCase(LANG==='en'?'en':'tr')+msg.slice(1);}b.textContent=msg;b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},2200);}
+function say(msg){var b=$('bubble');msg=tr(msg);var n=nm();if(n&&msg.indexOf(n)<0&&Math.random()<0.45&&msg.length>1&&msg.charAt(1)===msg.charAt(1).toLowerCase()&&msg.charAt(0)!=='"'){msg=n+', '+msg.charAt(0).toLocaleLowerCase(LANG==='en'?'en':'tr')+msg.slice(1);}b.textContent=msg;b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},2200);
+  var st=document.querySelector('.stage');if(!st||!st.offsetHeight||st.getBoundingClientRect().bottom<60)talkShow(msg);}
+var talkT=0;function talkShow(msg){var t=$('talk');if(!t)return;var hd=document.querySelector('header.top');if(hd)t.style.top=(hd.getBoundingClientRect().bottom+4)+'px';t.textContent=msg;t.classList.add('on');clearTimeout(talkT);talkT=setTimeout(function(){t.classList.remove('on');},Math.max(3000,Math.min(7000,msg.length*90)));}
 
 /* ============================================================
    3D SAHNE
@@ -3355,7 +3410,7 @@ function selectRoom(id,noPreview){
 function setPanels(mode){if($('extras'))$('extras').hidden=(mode==='running');$('setup').hidden=(mode!=='idle');$('running').hidden=(mode!=='running');$('result').hidden=(mode!=='result');$('breakCard').hidden=(mode!=='break');}
 function tab(which){
   var f=which==='focus',h=which==='home',sh=which==='shop',ca=which==='care',pr=which==='prog',mn=which==='main',was=curTab;
-  curTab=which;sellConfirm=null;stopTour();
+  curTab=which;sellConfirm=null;stopTour();if(which==='focus'&&typeof renderPlan==='function')setTimeout(renderPlan,0);
   if(stageOverlay){stageOverlay=false;}
   if(houseOn&&!h)toggleHouse(false);
   if(pv&&(f||ca||pr||was!==which))endPreview();
@@ -3609,7 +3664,7 @@ function renderMain(){
   $('mainStart').textContent='▶ Odaklan · '+durText(state.dur);
   var gc=$('goalCard');if(gc&&gc.parentNode!==$('mainGoalSlot')){$('mainGoalSlot').appendChild(gc);var gd=gc.querySelector('details');if(gd)gd.open=true;}
   var ec=$('examCard');if(ec&&ec.parentNode!==$('mainExamSlot'))$('mainExamSlot').appendChild(ec);
-  renderGoal();renderTry();
+  renderGoal();renderTry();if(typeof renderPlan==='function')renderPlan();
   $('mcFood').style.width=Math.round(state.care.food)+'%';$('mcJoy').style.width=Math.round(state.care.joy)+'%';
 }
 $('tabMain').addEventListener('click',function(){tab('main');});
@@ -3687,6 +3742,82 @@ function renderKindCharts(){
 function renderFaces(){var f=state.face||'mutlu';[].forEach.call(document.querySelectorAll('.faceGrid [data-face]'),function(b){b.setAttribute('aria-checked',String(b.getAttribute('data-face')===f));});}
 var FACE_SAY={mutlu:'Bugün çok mutluyum!',ciddi:'Ciddi moddayım, hadi çalışalım.',heyecanli:'Çok heyecanlıyım!',uzgun:'Biraz üzgünüm, bir seansla neşelenirim.',sakaci:'Hihi, hazırım!',uykulu:'Biraz uykum var...',saskin:'Vay, bu ne?',sevimli:'Seni seviyorum!'};
 document.addEventListener('click',function(e){var b=e.target.closest('.faceGrid [data-face]');if(!b)return;var f=b.getAttribute('data-face');state.face=f;save();g3('setFace',f);renderFaces();g3('hop');say(FACE_SAY[f]||'');chime([660]);});
+/* ---- v2.10 Plan / takvim / yapılacaklar ---- */
+if(!state.plan||typeof state.plan!=='object')state.plan={};
+var calM=new Date();calM.setDate(1);var calSel=todayStr();
+var MONN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function planOf(k){return state.plan[k]||[];}
+function examKey(){if(!state.exam||!/^\d{4}-\d{2}-\d{2}$/.test(state.exam.date))return '';var q=state.exam.date.split('-');return (+q[0])+'-'+(+q[1])+'-'+(+q[2]);}
+function renderCal(){
+  var y=calM.getFullYear(),m=calM.getMonth();$('calTitle').textContent=tr(MONN[m])+' '+y;
+  var h='',wd=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];wd.forEach(function(w){h+='<span class="wd">'+tr(w)+'</span>';});
+  var first=new Date(y,m,1),off=(first.getDay()+6)%7,d0=new Date(y,m,1-off),tk=todayStr(),ek=examKey();
+  for(var i=0;i<42;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);if(i>=35&&d.getMonth()!==m)break;var k=dk(d),pl=planOf(k),r=state.days[k];
+    var cls=(d.getMonth()!==m?'out ':'')+(r&&r.min>0?'st ':'')+(k===tk?'td':'');
+    h+='<button type="button" data-day="'+k+'" class="'+cls+'" aria-pressed="'+(k===calSel)+'">'+d.getDate()+(pl.some(function(x){return !x.d;})?'<i class="dot"></i>':'')+(k===ek?'<i class="ex">🎯</i>':'')+'</button>';}
+  $('calGrid').innerHTML=h;
+}
+function dayLabel(k){var t=todayStr();if(k===t)return tr('Bugün');var d=parseDK(k),df=dayDiff(t,k);if(df===1)return tr('Yarın');if(df===-1)return tr('Dün');return d.getDate()+' '+tr(MONN[d.getMonth()])+' · '+tr(DAYN[d.getDay()]);}
+function todoHTML(k,list){
+  if(!list.length)return '<li class="empty">'+tr(k===todayStr()?'Bugün için plan yok. Bir iş ekle!':'Bu gün için plan yok.')+'</li>';
+  return list.map(function(x,i){return '<li class="'+(x.d?'done':'')+'" data-k="'+k+'" data-i="'+i+'"><button type="button" class="ck" data-act="ck" aria-label="'+tr('Tamamlandı')+'">'+(x.d?'✓':'')+'</button><span>'+esc(x.t)+'</span>'+(x.d?'':'<button type="button" class="go" data-act="go">▶ '+tr('Başla')+'</button>')+'<button type="button" class="del" data-act="del" aria-label="'+tr('Sil')+'">✕</button></li>';}).join('');
+}
+function renderPlan(){
+  if(!$('planCard'))return;renderCal();var pl=planOf(calSel),dn=pl.filter(function(x){return x.d;}).length;
+  $('planDay').textContent=dayLabel(calSel)+(pl.length?' · '+dn+'/'+pl.length+' '+tr('tamam'):'');
+  $('todoList').innerHTML=todoHTML(calSel,pl);
+  var tk=todayStr();$('mainTodo').innerHTML=todoHTML(tk,planOf(tk));
+}
+function addTodo(k,inp){var v=(inp.value||'').trim();if(!v)return;(state.plan[k]=state.plan[k]||[]).push({t:v.slice(0,50),d:0});inp.value='';save();renderPlan();chime([587]);var n=planOf(k).filter(function(x){return !x.d;}).length;say(n>1?'Listeye ekledim. '+n+' iş var, birlikte hallederiz!':'Listeye ekledim!');}
+$('todoAdd').addEventListener('click',function(){addTodo(calSel,$('todoIn'));});
+$('todoIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTodo(calSel,$('todoIn'));}});
+$('mainTodoAdd').addEventListener('click',function(){addTodo(todayStr(),$('mainTodoIn'));});
+$('mainTodoIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addTodo(todayStr(),$('mainTodoIn'));}});
+$('calGrid').addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b)return;calSel=b.getAttribute('data-day');var d=parseDK(calSel);if(d.getMonth()!==calM.getMonth()){calM=new Date(d.getFullYear(),d.getMonth(),1);}renderPlan();});
+$('calPrev').addEventListener('click',function(){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal();});
+$('calNext').addEventListener('click',function(){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal();});
+$('calToday').addEventListener('click',function(){calM=new Date();calM.setDate(1);calSel=todayStr();renderPlan();});
+$('mainPlanGo').addEventListener('click',function(){tab('focus');calM=new Date();calM.setDate(1);calSel=todayStr();renderPlan();setTimeout(function(){$('planCard').scrollIntoView({behavior:'smooth',block:'start'});},120);});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('.todo [data-act]');if(!b)return;var li=b.closest('li'),k=li.getAttribute('data-k'),i=+li.getAttribute('data-i'),pl=state.plan[k];if(!pl||!pl[i])return;var a=b.getAttribute('data-act');
+  if(a==='ck'){pl[i].d=pl[i].d?0:1;save();renderPlan();if(pl[i].d){chime([523,784]);g3('hop');var left=pl.filter(function(x){return !x.d;}).length;say(left?'Bir iş bitti! '+left+' tane kaldı.':'Hepsi bitti! Bugün harikaydın.');}}
+  else if(a==='del'){pl.splice(i,1);if(!pl.length)delete state.plan[k];save();renderPlan();}
+  else if(a==='go'){state.task=pl[i].t.slice(0,40);$('taskIn').value=state.task;save();tab('focus');setTimeout(function(){$('taskIn').scrollIntoView({behavior:'smooth',block:'center'});},120);say('Tamam, şimdi buna odaklanalım: '+state.task);}
+});
+function planPrune(){var t=todayStr(),ks=Object.keys(state.plan);ks.forEach(function(k){if(!state.plan[k]||!state.plan[k].length||dayDiff(k,t)>120)delete state.plan[k];});}
+planPrune();
+
+/* ---- v2.10 Pabblo kendi kendine konuşur (seçilen yüze göre) ---- */
+var CHAT={
+  mutlu:['Seninle çalışmak çok güzel!','Bugün güzel bir gün olacak, hissediyorum.','Küçük adımlar da sayılır, unutma!','Gülümse, beynin daha iyi çalışır!','Bir su içsene, ben de içtim (sanırım).'],
+  ciddi:['Telefonu bırak, kitabı aç.','Hedefe odaklan. Laf değil, iş.','Bir seans daha. Sonra mola.','Disiplin, motivasyondan daha güvenilirdir.','Bugünün planına baktın mı?'],
+  heyecanli:['Hadi hadi hadi, bir seans yapalım!','Bugün rekor kırabiliriz bence!','Bilye kazanmaya bayılıyorum!','Yeni bir şey öğrenmek çok heyecanlı!','Hazır mısın? Ben çok hazırım!'],
+  uzgun:['Bugün biraz moralim bozuk... Bir seans beni neşelendirir.','Beni unuttun sandım...','Birlikte çalışınca kendimi daha iyi hissediyorum.','Biraz yalnız hissettim. Buradasın, değil mi?'],
+  sakaci:['Matematik kitabı neden üzgün? Çünkü çok problemi var!','Bilgisayar neden üşümüş? Windows açık kalmış!','Ben bir yaprağım ama kafamda iki yaprak var. Şanslıyım!','Saat neden okula gitmedi? Çünkü zaten kendini kuruyor!','Bana çalış deme, ben zaten çalışkan bir bitkiyim!','Kalem neden yorgun? Bütün gün yazdı da ondan!','Fizikçiye selam verdim, bana kuvvetle karşılık verdi!'],
+  uykulu:['Çok uykum var... Yaa...','Bir kahve olsa da içsek...','Esniyorum ama sen çalış, ben izliyorum. Zzz...','Gözlerim kapanıyor ama seni yalnız bırakmam.','Beş dakika daha... Tamam tamam, kalktım!'],
+  saskin:['Bu kadar çok şey mi öğreniyorsun? Vay!','Dur, saat kaç oldu?','Ben nerdeyim? Ha, odadayım.','Sen bunları nasıl aklında tutuyorsun?','Bir an bir şey gördüm sandım...'],
+  sevimli:['Seni çok seviyorum!','En iyi çalışma arkadaşı sensin.','Bana bir sarılır mısın?','Yanında olmak çok güzel.','Sen yapabilirsin, ben sana inanıyorum!']
+};
+function smartLine(){
+  var tk=todayStr(),pl=planOf(tk),left=pl.filter(function(x){return !x.d;});
+  if(left.length&&Math.random()<0.5)return Math.random()<0.5?'Listende '+left.length+' iş var. Sıradaki: '+left[0].t:'Hadi şunu bitirelim: '+left[0].t;
+  var ed=typeof examDays==='function'?examDays():null;if(ed!==null&&ed>0&&Math.random()<0.4)return state.exam.name+' için '+ed+' gün kaldı. Bugün bir adım daha atalım!';
+  if(!todayMin()&&Math.random()<0.5)return 'Bugün henüz çalışmadın. Kısa bir seans yapalım mı?';
+  return '';
+}
+var chatLast=-1,chatNext=Date.now()+25000;
+function chatTick(){
+  if(state.talkOn===false||document.hidden||Date.now()<chatNext)return;
+  if(run.st==='running'||document.querySelector('.modal:not([hidden])')||!state.onb)return;
+  chatNext=Date.now()+45000+Math.random()*45000;
+  var line=Math.random()<0.35?smartLine():'';
+  if(!line){var arr=CHAT[state.face||'mutlu']||CHAT.mutlu,i;do{i=Math.floor(Math.random()*arr.length);}while(arr.length>1&&i===chatLast);chatLast=i;line=arr[i];}
+  say(line);if(Math.random()<0.5)g3('hop');
+}
+setInterval(chatTick,5000);window.pabbloChat=function(){chatNext=0;chatTick();};
+function renderTalkSw(){$('talkSwitch').setAttribute('aria-checked',String(state.talkOn!==false));}
+$('talkSwitch').addEventListener('click',function(){state.talkOn=state.talkOn===false;save();renderTalkSw();if(state.talkOn)say('Yaşasın, konuşabilirim!');});
+renderTalkSw();renderPlan();
 g3('setFace',state.face||'mutlu');renderFaces();
 $('tabFocus').addEventListener('click',function(){tab('focus');});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
