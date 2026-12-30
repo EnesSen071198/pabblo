@@ -541,6 +541,17 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .seg button{border:0;background:transparent;color:var(--fg);font-weight:800;padding:8px 0;border-radius:10px;cursor:pointer;font-size:.85rem}
 .seg button[aria-checked="true"]{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
 .calGrid.wkv button{height:52px}.calGrid button .cnt{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:.62rem;background:#FF8A3D;color:#fff;border-radius:8px;padding:0 5px;line-height:14px}
+.cat{--c:#7C5CFF;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 15%,var(--surface)),color-mix(in srgb,var(--c) 5%,var(--surface)) 80%)!important;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line))!important;border-top:5px solid var(--c)!important}
+.cat .eyebrow,.cat .hlab{color:color-mix(in srgb,var(--c) 70%,var(--fg))!important}
+.catSlot>.card{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 15%,var(--surface)),color-mix(in srgb,var(--c) 5%,var(--surface)) 80%);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-top:5px solid var(--c)}
+.catSlot>.card .eyebrow{color:color-mix(in srgb,var(--c) 70%,var(--fg))}
+.secHead{display:flex;align-items:center;gap:10px;margin:14px 2px -2px;font-family:var(--font-display);font-size:1.15rem;color:var(--fg)}
+.secHead i{font-style:normal;width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--c);font-size:1.05rem;box-shadow:0 6px 14px -8px var(--c)}
+.secHead:after{content:"";flex:1;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c),transparent)}
+.jump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jump button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:16px;padding:10px 2px;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 60%,var(--fg));font-weight:900;font-size:.7rem;cursor:pointer;border-bottom:3px solid var(--c)}
+.jump button i{font-style:normal;font-size:1.3rem}
+.mainHero #mainStart{margin:2px 0 4px}
 .hsec{display:flex;flex-direction:column;gap:6px}
 .hlab{font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
 .hlab small{text-transform:none;letter-spacing:0;font-weight:700;color:var(--accent)}
@@ -659,18 +670,24 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 
     <div class="col">
       <section id="viewMain" role="tabpanel" aria-labelledby="tabMain" class="stack" hidden>
-        <div class="card stack mainHero">
+        <div class="card stack mainHero cat" style="--c:#7C5CFF">
           <div class="row2"><div><div class="eyebrow" style="margin:0" id="mainHello">Merhaba!</div><b class="mainToday" id="mainToday"></b></div><span class="mainStreak" id="mainStreak"></span></div>
+          <button class="btn big-cta" id="mainStart" type="button">▶ Odaklan</button>
           <div class="hsec"><div class="hlab">⏱️ Süre</div>
             <div class="durStep"><button type="button" id="mdMinus" aria-label="5 dakika azalt">−</button><b id="mdVal">25 dk</b><button type="button" id="mdPlus" aria-label="5 dakika arttır">+</button></div>
             <div class="mdChips" id="mdChips"><button type="button" data-md="900">15 dk</button><button type="button" data-md="1500">25 dk</button><button type="button" data-md="2700">45 dk</button><button type="button" data-md="3600">1 sa</button><button type="button" data-md="5400">1,5 sa</button><button type="button" data-md="7200">2 sa</button></div></div>
           <div class="hsec"><div class="hlab">🎯 Mod</div>
           <div class="modeSel mini" id="mainModeSel" role="radiogroup" aria-label="Odak modu"><button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ×0,5 bilye</small></button><button type="button" role="radio" data-mode="normal"><b>⚖️ Dengeli</b><small>1 dk çıkabilirsin · ×1 bilye</small></button><button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · ×1,25 bilye</small></button><button type="button" role="radio" data-mode="iron"><b>🔥 Demir irade</b><small>Çıkış ve kilit yok · ×1,5 bilye</small></button></div></div>
           <div class="hsec"><div class="hlab">🎵 Odak sesi <small id="mainAmbHint"></small></div><div class="ambGrid" id="mainAmb"></div></div>
-          <button class="btn big-cta" id="mainStart" type="button">▶ Odaklan</button>
         </div>
-        <div id="mainGoalSlot"></div>
-        <div class="card stack" id="mainHabits"><div class="row2"><div class="habHead"><span class="habRing" id="habRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="habRingArc" cx="18" cy="18" r="15" fill="none" stroke="#2DBE60" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><b id="habRingTxt">0/0</b></span><div><div class="eyebrow" style="margin:0">Alışkanlıklarım</div><small id="habSub" class="habSub"></small></div></div><button type="button" class="btn ghost sm" id="habGo">📊 Tablo</button></div>
+        <div class="jump" id="mainJump">
+          <button type="button" data-jump="secHab" style="--c:#22B35E"><i>✅</i><span>Alışkanlık</span></button>
+          <button type="button" data-jump="secPlan" style="--c:#FF8A3D"><i>📝</i><span>Plan · Hedef</span></button>
+          <button type="button" data-jump="secPabblo" style="--c:#FF6FB5"><i>🌱</i><span>Pabblo</span></button>
+          <button type="button" data-jump="secAll" style="--c:#8A94A6"><i>🧭</i><span>Her şey</span></button>
+        </div>
+        <h3 class="secHead" id="secHab" style="--c:#22B35E"><i>✅</i>Alışkanlıklar</h3>
+        <div class="card stack cat" id="mainHabits" style="--c:#22B35E"><div class="row2"><div class="habHead"><span class="habRing" id="habRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="habRingArc" cx="18" cy="18" r="15" fill="none" stroke="#2DBE60" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><b id="habRingTxt">0/0</b></span><div><div class="eyebrow" style="margin:0">Alışkanlıklarım</div><small id="habSub" class="habSub"></small></div></div><button type="button" class="btn ghost sm" id="habGo">📊 Tablo</button></div>
           <div class="habList" id="habToday"></div>
           <button type="button" class="btn ghost" id="habOpen">＋ Alışkanlık ekle</button>
           <div class="habForm stack" id="habForm" hidden>
@@ -681,14 +698,23 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <div class="eyebrow" style="margin:4px 0 0">Hazır öneriler</div>
             <div class="habSug" id="habSug"></div>
           </div></div>
-        <div class="card stack" id="mainPlan"><div class="row2"><div class="eyebrow" style="margin:0">📝 Bugünün planı</div><button type="button" class="btn ghost sm" id="mainPlanGo">Takvim</button></div><ul class="todo" id="mainTodo"></ul><div class="todoAdd"><input id="mainTodoIn" maxlength="50" placeholder="Bugün ne yapacaksın?" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="mainTodoAdd">Ekle</button></div></div>
-        <div class="card stack" id="faceCard"><div class="eyebrow" style="margin:0">Pabblo'nun yüzü</div><div class="faceGrid" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div></div>
-        <div class="card stack" id="tryCard">
+        <h3 class="secHead" id="secPlan" style="--c:#FF8A3D"><i>📝</i>Plan ve hedef</h3>
+        <div class="card stack cat" id="mainPlan" style="--c:#FF8A3D"><div class="row2"><div class="eyebrow" style="margin:0">📝 Bugünün planı</div><button type="button" class="btn ghost sm" id="mainPlanGo">Takvim</button></div><ul class="todo" id="mainTodo"></ul><div class="todoAdd"><input id="mainTodoIn" maxlength="50" placeholder="Bugün ne yapacaksın?" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="mainTodoAdd">Ekle</button></div></div>
+        <div id="mainGoalSlot" class="catSlot" style="--c:#3D8BFF"></div>
+        <div id="mainExamSlot" class="catSlot" style="--c:#FF4D6D"></div>
+        <h3 class="secHead" id="secPabblo" style="--c:#FF6FB5"><i>🌱</i>Pabblo</h3>
+        <div class="card stack cat" id="mainCare" style="--c:#FF6FB5">
+          <div class="row2"><div class="eyebrow" style="margin:0">Pabblo'nun durumu</div><button type="button" class="btn ghost sm" data-go="care">Besle ❤</button></div>
+          <div class="mainBars"><span>🍎</span><div class="bar"><i id="mcFood"></i></div><span>😊</span><div class="bar"><i id="mcJoy"></i></div></div>
+        </div>
+        <div class="card stack cat" id="faceCard" style="--c:#FF6FB5"><div class="eyebrow" style="margin:0">Pabblo'nun yüzü</div><div class="faceGrid" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div></div>
+        <div class="card stack cat" id="tryCard" style="--c:#FF6FB5">
           <div class="eyebrow" style="margin:0">Pabblo'ya dene</div>
           <div class="tryRow"><span class="sw" id="tryIco"></span><div class="tryTxt"><b id="tryTitle"></b><small id="trySub"></small></div></div>
           <div class="brk"><button type="button" class="btn sm" id="tryGo">👁 Dene</button><button type="button" class="btn ghost sm" id="tryNext">Başka göster</button></div>
         </div>
-        <div class="card stack">
+        <h3 class="secHead" id="secAll" style="--c:#8A94A6"><i>🧭</i>Her şey</h3>
+        <div class="card stack cat" style="--c:#8A94A6">
           <div class="eyebrow" style="margin:0">Her şey burada</div>
           <div class="mainGrid" id="mainGrid">
             <button type="button" data-go="focus"><i>⏱️</i><span>Odak</span></button>
@@ -700,11 +726,6 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <button type="button" data-go="pomo"><i>🍅</i><span>Pomodoro</span></button>
             <button type="button" data-go="set"><i>⚙️</i><span>Ayarlar</span></button>
           </div>
-        </div>
-        <div id="mainExamSlot"></div>
-        <div class="card stack" id="mainCare">
-          <div class="row2"><div class="eyebrow" style="margin:0">Pabblo'nun durumu</div><button type="button" class="btn ghost sm" data-go="care">Besle ❤</button></div>
-          <div class="mainBars"><span>🍎</span><div class="bar"><i id="mcFood"></i></div><span>😊</span><div class="bar"><i id="mcJoy"></i></div></div>
         </div>
       </section>
       <section id="viewFocus" role="tabpanel" aria-labelledby="tabFocus" class="stack">
@@ -718,7 +739,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <div class="brk"><button type="button" class="btn sm" id="examSave">Kaydet</button><button type="button" class="btn ghost sm" id="examCancel">Vazgeç</button><button type="button" class="btn ghost sm" id="examDel" hidden>Kaldır</button></div>
           </div>
         </div>
-        <div class="card stack planCard" id="planCard">
+        <div class="card stack planCard cat" id="planCard" style="--c:#FF8A3D">
           <div class="row2"><div class="eyebrow" style="margin:0">📅 Planım</div><button type="button" class="btn ghost sm" id="calToday">Bugün</button></div>
           <div class="seg" id="calViewSel" role="radiogroup" aria-label="Takvim görünümü"><button type="button" role="radio" data-v="d">Gün</button><button type="button" role="radio" data-v="w">Hafta</button><button type="button" role="radio" data-v="m">Ay</button></div>
           <div class="calHead"><button type="button" id="calPrev" aria-label="Önceki">&#8249;</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="Sonraki">&#8250;</button></div>
@@ -728,7 +749,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
           <ul class="todo" id="todoList"></ul>
           <div class="todoAdd"><input id="todoIn" maxlength="50" placeholder="örn. 20 paragraf sorusu" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="todoAdd">Ekle</button></div>
         </div>
-        <div class="card stack" id="setup">
+        <div class="card stack cat" id="setup" style="--c:#7C5CFF">
           <div class="eyebrow" style="margin:0">Pabblo'nun modu</div>
           <div class="faceGrid mini" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div>
 
@@ -882,8 +903,8 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
       </section>
 
       <section id="viewProg" role="tabpanel" aria-labelledby="tabProg" class="stack" hidden>
-        <div class="card stack" id="streakCard"></div>
-        <div class="card stack" id="habCard"><div class="row2"><div class="eyebrow" style="margin:0">✅ Alışkanlık tablosu</div><small id="habPct" style="color:var(--good);font-weight:800"></small></div><div class="habTbl" id="habTbl"></div><div class="eyebrow" style="margin:6px 0 0">Son 14 gün · tamamlanma</div><div class="habChart" id="habChart"></div><div class="stack" id="habStats" style="gap:8px"></div></div>
+        <div class="card stack cat" id="streakCard" style="--c:#FF8A3D"></div>
+        <div class="card stack cat" id="habCard" style="--c:#22B35E"><div class="row2"><div class="eyebrow" style="margin:0">✅ Alışkanlık tablosu</div><small id="habPct" style="color:var(--good);font-weight:800"></small></div><div class="habTbl" id="habTbl"></div><div class="eyebrow" style="margin:6px 0 0">Son 14 gün · tamamlanma</div><div class="habChart" id="habChart"></div><div class="stack" id="habStats" style="gap:8px"></div></div>
         <div class="card stack">
           <div class="row2"><div class="eyebrow" style="margin:0">Son 7 gün odak grafiği</div><small id="weekGoalHint" style="color:var(--good);font-weight:800"></small></div>
           <div class="wk" id="weekChart"></div>
@@ -3968,6 +3989,7 @@ var AMB_ICO={none:'🔇',rain:'🌧️',waves:'🌊',forest:'🌲',library:'📚
 var AMB_SHORT={none:'Sessiz',rain:'Yağmur',waves:'Dalga',forest:'Orman',library:'Kütüphane',white:'Beyaz',brown:'Kahverengi',pad:'Müzik'};
 function renderMainDur(){$('mdVal').textContent=durText(state.dur);[].forEach.call($('mdChips').children,function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-md'))===state.dur));});}
 function setMainDur(sec){state.dur=Math.max(300,Math.min(43200,sec));save();renderMainDur();renderPresets();if(typeof renderInputs==='function')renderInputs();renderSummary(true);renderKinds();$('mainStart').textContent='▶ Odaklan · '+durText(state.dur);}
+$('mainJump').addEventListener('click',function(e){var b=e.target.closest('[data-jump]');if(!b)return;var t=$(b.getAttribute('data-jump'));if(!t)return;var hd=document.querySelector('header.top'),top=t.getBoundingClientRect().top+window.scrollY-((hd?hd.offsetHeight:60)+10);var st=document.querySelector('body.stage-dock .stageCol');if(st)top-=st.offsetHeight;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});chime([660]);});
 $('mdMinus').addEventListener('click',function(){setMainDur(state.dur-300);chime([494]);});
 $('mdPlus').addEventListener('click',function(){setMainDur(state.dur+300);chime([587]);});
 $('mdChips').addEventListener('click',function(e){var b=e.target.closest('[data-md]');if(!b)return;setMainDur(Number(b.getAttribute('data-md')));chime([660]);});
