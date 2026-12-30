@@ -541,6 +541,46 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .seg button{border:0;background:transparent;color:var(--fg);font-weight:800;padding:8px 0;border-radius:10px;cursor:pointer;font-size:.85rem}
 .seg button[aria-checked="true"]{background:var(--surface);color:var(--accent);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
 .calGrid.wkv button{height:52px}.calGrid button .cnt{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:.62rem;background:#FF8A3D;color:#fff;border-radius:8px;padding:0 5px;line-height:14px}
+.hsec{display:flex;flex-direction:column;gap:6px}
+.hlab{font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.hlab small{text-transform:none;letter-spacing:0;font-weight:700;color:var(--accent)}
+.durStep{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sel);border-radius:16px;padding:4px}
+.durStep button{width:46px;height:40px;border:0;border-radius:12px;background:var(--surface);color:var(--accent);font-size:1.4rem;font-weight:900;cursor:pointer;box-shadow:0 2px 6px -3px rgba(0,0,0,.3)}
+.durStep b{font-family:var(--font-display);font-size:1.25rem}
+.mdChips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.mdChips button,.ambGrid button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:7px 0;font-weight:800;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.mdChips button[aria-pressed="true"],.ambGrid button[aria-pressed="true"]{border-color:var(--accent);background:var(--sel);color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ambGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ambGrid button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:.66rem}
+.ambGrid button i{font-style:normal;font-size:1.15rem}
+.ambGrid button.play{animation:ambP 1.2s ease-in-out infinite}
+@keyframes ambP{50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}}
+.habHead{display:flex;align-items:center;gap:10px}
+.habRing{position:relative;width:44px;height:44px;flex:none}.habRing svg{width:100%;height:100%}.habRing circle{transition:stroke-dasharray .4s}
+.habRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900}
+.habSub{color:var(--muted);font-weight:700;font-size:.78rem}
+.habList{display:flex;flex-direction:column;gap:8px}
+.habItem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:18px;padding:10px 12px;background:var(--surface);transition:background .2s,border-color .2s}
+.habItem.done{border-color:#2DBE60;background:color-mix(in srgb,#2DBE60 10%,var(--surface))}
+.habItem .he{flex:none;width:42px;height:42px;border-radius:14px;background:var(--sel);display:flex;align-items:center;justify-content:center;font-size:1.35rem}
+.habItem .hm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.habItem .hm b{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.habItem .hm small{font-size:.7rem;font-weight:800;color:var(--muted)}
+.habItem .wkd{display:flex;gap:3px}.habItem .wkd i{width:8px;height:8px;border-radius:50%;background:var(--line)}.habItem .wkd i.on{background:#2DBE60}
+.habItem .hbtn{flex:none;min-width:46px;height:46px;border-radius:14px;border:2px solid #2DBE60;background:transparent;color:#2DBE60;font-weight:900;font-size:1.2rem;cursor:pointer;padding:0 8px}
+.habItem.done .hbtn{background:#2DBE60;color:#fff}
+.habItem .hcnt{display:flex;align-items:center;gap:4px}.habItem .hcnt b{min-width:38px;text-align:center;font-size:.85rem}
+.habItem .hcnt button{width:34px;height:34px;border-radius:11px;border:0;background:var(--sel);color:var(--accent);font-weight:900;font-size:1.1rem;cursor:pointer}
+.habItem .hcnt button.plus{background:#2DBE60;color:#fff}
+.habList .empty{color:var(--muted);font-weight:700;font-size:.85rem;text-align:center;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.habEmo{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.habEmo button{border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:1.15rem;padding:5px 0;cursor:pointer}
+.habEmo button[aria-pressed="true"]{border-color:var(--accent);background:var(--sel);box-shadow:0 0 0 1px var(--accent) inset}
+.habType{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.habType>button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;font-weight:800;font-size:.8rem;cursor:pointer}
+.habType>button[aria-pressed="true"]{border-color:var(--accent);background:var(--sel);color:var(--accent)}
+.habGoal{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem}
+.habGoal button{width:30px;height:30px;border-radius:10px;border:0;background:var(--sel);color:var(--accent);font-weight:900;cursor:pointer}
 .habToday{display:flex;flex-wrap:wrap;gap:6px}
 .habToday button{display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 12px;font-weight:800;font-size:.85rem;cursor:pointer}
 .habToday button[aria-pressed="true"]{border-color:#2DBE60;background:color-mix(in srgb,#2DBE60 16%,var(--surface))}
@@ -621,11 +661,26 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
       <section id="viewMain" role="tabpanel" aria-labelledby="tabMain" class="stack" hidden>
         <div class="card stack mainHero">
           <div class="row2"><div><div class="eyebrow" style="margin:0" id="mainHello">Merhaba!</div><b class="mainToday" id="mainToday"></b></div><span class="mainStreak" id="mainStreak"></span></div>
-          <div class="modeSel mini" id="mainModeSel" role="radiogroup" aria-label="Odak modu"><button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ×0,5 bilye</small></button><button type="button" role="radio" data-mode="normal"><b>⚖️ Dengeli</b><small>1 dk çıkabilirsin · ×1 bilye</small></button><button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · ×1,25 bilye</small></button><button type="button" role="radio" data-mode="iron"><b>🔥 Demir irade</b><small>Çıkış ve kilit yok · ×1,5 bilye</small></button></div>
+          <div class="hsec"><div class="hlab">⏱️ Süre</div>
+            <div class="durStep"><button type="button" id="mdMinus" aria-label="5 dakika azalt">−</button><b id="mdVal">25 dk</b><button type="button" id="mdPlus" aria-label="5 dakika arttır">+</button></div>
+            <div class="mdChips" id="mdChips"><button type="button" data-md="900">15 dk</button><button type="button" data-md="1500">25 dk</button><button type="button" data-md="2700">45 dk</button><button type="button" data-md="3600">1 sa</button><button type="button" data-md="5400">1,5 sa</button><button type="button" data-md="7200">2 sa</button></div></div>
+          <div class="hsec"><div class="hlab">🎯 Mod</div>
+          <div class="modeSel mini" id="mainModeSel" role="radiogroup" aria-label="Odak modu"><button type="button" role="radio" data-mode="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ×0,5 bilye</small></button><button type="button" role="radio" data-mode="normal"><b>⚖️ Dengeli</b><small>1 dk çıkabilirsin · ×1 bilye</small></button><button type="button" role="radio" data-mode="deep"><b>🔒 Tam odak</b><small>Çıkış yok · ×1,25 bilye</small></button><button type="button" role="radio" data-mode="iron"><b>🔥 Demir irade</b><small>Çıkış ve kilit yok · ×1,5 bilye</small></button></div></div>
+          <div class="hsec"><div class="hlab">🎵 Odak sesi <small id="mainAmbHint"></small></div><div class="ambGrid" id="mainAmb"></div></div>
           <button class="btn big-cta" id="mainStart" type="button">▶ Odaklan</button>
         </div>
         <div id="mainGoalSlot"></div>
-        <div class="card stack" id="mainHabits"><div class="row2"><div class="eyebrow" style="margin:0">✅ Alışkanlıklarım</div><button type="button" class="btn ghost sm" id="habGo">Tablo</button></div><div class="habToday" id="habToday"></div><div class="todoAdd"><input id="habIn" maxlength="24" placeholder="örn. 2 litre su iç" aria-label="Alışkanlık ekle"><button type="button" class="btn sm" id="habAdd">Ekle</button></div><div class="habSug" id="habSug"></div></div>
+        <div class="card stack" id="mainHabits"><div class="row2"><div class="habHead"><span class="habRing" id="habRing"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="habRingArc" cx="18" cy="18" r="15" fill="none" stroke="#2DBE60" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><b id="habRingTxt">0/0</b></span><div><div class="eyebrow" style="margin:0">Alışkanlıklarım</div><small id="habSub" class="habSub"></small></div></div><button type="button" class="btn ghost sm" id="habGo">📊 Tablo</button></div>
+          <div class="habList" id="habToday"></div>
+          <button type="button" class="btn ghost" id="habOpen">＋ Alışkanlık ekle</button>
+          <div class="habForm stack" id="habForm" hidden>
+            <div class="todoAdd"><input id="habIn" maxlength="24" placeholder="örn. Su iç" aria-label="Alışkanlık adı"></div>
+            <div class="habEmo" id="habEmo"></div>
+            <div class="habType"><button type="button" data-ht="1" aria-pressed="true">✔️ Günde 1 kez</button><button type="button" data-ht="n" aria-pressed="false">🔢 Sayaçlı</button><span class="habGoal" id="habGoalBox" hidden>Hedef <button type="button" id="hgMinus">−</button><b id="hgVal">8</b><button type="button" id="hgPlus">+</button></span></div>
+            <div class="brk"><button type="button" class="btn sm" id="habAdd">Ekle</button><button type="button" class="btn ghost sm" id="habClose">Vazgeç</button></div>
+            <div class="eyebrow" style="margin:4px 0 0">Hazır öneriler</div>
+            <div class="habSug" id="habSug"></div>
+          </div></div>
         <div class="card stack" id="mainPlan"><div class="row2"><div class="eyebrow" style="margin:0">📝 Bugünün planı</div><button type="button" class="btn ghost sm" id="mainPlanGo">Takvim</button></div><ul class="todo" id="mainTodo"></ul><div class="todoAdd"><input id="mainTodoIn" maxlength="50" placeholder="Bugün ne yapacaksın?" aria-label="Yapılacak ekle"><button type="button" class="btn sm" id="mainTodoAdd">Ekle</button></div></div>
         <div class="card stack" id="faceCard"><div class="eyebrow" style="margin:0">Pabblo'nun yüzü</div><div class="faceGrid" role="radiogroup" aria-label="Pabblo'nun yüzü"><button type="button" role="radio" data-face="mutlu"><i>😊</i><span>Mutlu</span></button><button type="button" role="radio" data-face="ciddi"><i>😐</i><span>Ciddi</span></button><button type="button" role="radio" data-face="heyecanli"><i>🤩</i><span>Heyecanlı</span></button><button type="button" role="radio" data-face="uzgun"><i>😢</i><span>Üzgün</span></button><button type="button" role="radio" data-face="sakaci"><i>😉</i><span>Şakacı</span></button><button type="button" role="radio" data-face="uykulu"><i>😴</i><span>Uykulu</span></button><button type="button" role="radio" data-face="saskin"><i>😮</i><span>Şaşkın</span></button><button type="button" role="radio" data-face="sevimli"><i>🥰</i><span>Sevimli</span></button></div></div>
         <div class="card stack" id="tryCard">
@@ -1194,7 +1249,7 @@ try{
   if(!raw){raw=localStorage.getItem(OLDKEY);fromOld=!!raw;}
   if(raw){
     var p=JSON.parse(raw);
-    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face','plan','talkOn','fmode','habits','hdone','calView'].forEach(function(k){if(k in p)state[k]=p[k];});
+    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds','face','plan','talkOn','fmode','habits','hdone','calView','hcnt'].forEach(function(k){if(k in p)state[k]=p[k];});
     if(!p.v4)state.marbles=(Number(state.marbles)||0)+25;
     if(p.owned){['rooms','items','walls','floors','skins','acc','seasons','outfits'].forEach(function(k){if(Array.isArray(p.owned[k]))state.owned[k]=p.owned[k];});}
     if(p.look&&typeof p.look==='object')state.look=p.look;
@@ -3699,7 +3754,7 @@ function renderMain(){
   $('mainStart').textContent='▶ Odaklan · '+durText(state.dur);
   var gc=$('goalCard');if(gc&&gc.parentNode!==$('mainGoalSlot')){$('mainGoalSlot').appendChild(gc);var gd=gc.querySelector('details');if(gd)gd.open=true;}
   var ec=$('examCard');if(ec&&ec.parentNode!==$('mainExamSlot'))$('mainExamSlot').appendChild(ec);
-  renderGoal();renderTry();if(typeof renderPlan==='function')renderPlan();if(typeof renderHabits==='function')renderHabits();
+  renderGoal();renderTry();if(typeof renderMainDur==='function'){renderMainDur();renderMainAmb();}if(typeof renderPlan==='function')renderPlan();if(typeof renderHabits==='function')renderHabits();
   $('mcFood').style.width=Math.round(state.care.food)+'%';$('mcJoy').style.width=Math.round(state.care.joy)+'%';
 }
 $('tabMain').addEventListener('click',function(){tab('main');});
@@ -3838,20 +3893,40 @@ document.addEventListener('click',function(e){
 function planPrune(){var t=todayStr(),ks=Object.keys(state.plan);ks.forEach(function(k){if(!state.plan[k]||!state.plan[k].length||dayDiff(k,t)>120)delete state.plan[k];});}
 planPrune();
 
-/* ---- v2.11 Alışkanlık takibi ---- */
-if(!Array.isArray(state.habits))state.habits=[];if(!state.hdone||typeof state.hdone!=='object')state.hdone={};
-var HAB_SUG=['💧 Su iç','📖 Kitap oku','🏃 Yürüyüş','🧘 Meditasyon','📵 Telefonsuz 1 saat','🛏️ Erken uyu','🇬🇧 İngilizce kelime','🍎 Sağlıklı beslen'];
+/* ---- v2.12 Alışkanlık takibi (kart tasarımı, sayaçlı hedef) ---- */
+if(!Array.isArray(state.habits))state.habits=[];if(!state.hdone||typeof state.hdone!=='object')state.hdone={};if(!state.hcnt||typeof state.hcnt!=='object')state.hcnt={};
+state.habits.forEach(function(h){if(!h.e){var m=/^(\S+)\s+(.+)$/.exec(h.n||'');if(m&&!/[A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(m[1])){h.e=m[1];h.n=m[2];}else h.e='✅';}if(!h.g)h.g=1;});
+var HAB_SUG=[['💧','Su iç (bardak)',8],['📖','Kitap oku',1],['🏃','Yürüyüş',1],['🧘','Meditasyon',1],['📵','Telefonsuz 1 saat',1],['🛏️','Erken uyu',1],['🇬🇧','İngilizce kelime',10],['🍎','Sağlıklı beslen',1],['🏋️','Spor',1],['📝','Soru çöz',50],['🙏','Şükret',3],['🧹','Odanı topla',1]];
+var HAB_EMO=['✅','💧','📖','🏃','🧘','📵','🛏️','🇬🇧','🍎','🏋️','📝','💊','🧹','🎸','🙏','☀️'];
+var habNew={e:'✅',t:'1',g:8};
+function hname(h){return (h.e?h.e+' ':'')+tr(h.n);}
 function habOn(k,id){return (state.hdone[k]||[]).indexOf(id)>-1;}
-function habToggle(k,id){var a=state.hdone[k]||(state.hdone[k]=[]),i=a.indexOf(id);if(i>-1)a.splice(i,1);else a.push(id);if(!a.length)delete state.hdone[k];save();return i<0;}
+function habSet(k,id,on){var a=state.hdone[k]||(state.hdone[k]=[]),i=a.indexOf(id);if(on&&i<0)a.push(id);if(!on&&i>-1)a.splice(i,1);if(!a.length)delete state.hdone[k];}
+function habToggle(k,id){var on=!habOn(k,id);habSet(k,id,on);var h=habById(id);if(h&&h.g>1){var c=state.hcnt[k]||(state.hcnt[k]={});c[id]=on?h.g:0;}save();return on;}
+function habById(id){return state.habits.filter(function(x){return x.id===id;})[0];}
+function habCnt(k,id){return (state.hcnt[k]&&state.hcnt[k][id])||0;}
 function habStreak(id){var n=0,d=new Date();if(!habOn(dk(d),id))d.setDate(d.getDate()-1);while(habOn(dk(d),id)){n++;d.setDate(d.getDate()-1);}return n;}
-function habAddName(v){v=(v||'').trim().slice(0,24);if(!v)return;if(state.habits.length>=12){say('En fazla 12 alışkanlık ekleyebilirsin.');return;}
-  if(state.habits.some(function(h){return h.n.toLocaleLowerCase()===v.toLocaleLowerCase();}))return;
-  state.habits.push({id:'h'+Date.now().toString(36),n:v});save();renderHabits();chime([587,784]);say('Yeni alışkanlık: '+v+'. Her gün birlikte takip ederiz!');}
+function habAdd(e,n,g){n=(n||'').trim().slice(0,24);if(!n)return false;if(state.habits.length>=12){say('En fazla 12 alışkanlık ekleyebilirsin.');return false;}
+  if(state.habits.some(function(h){return tr(h.n).toLocaleLowerCase()===n.toLocaleLowerCase();})){say('Bu alışkanlık zaten listende.');return false;}
+  state.habits.push({id:'h'+Date.now().toString(36)+Math.floor(Math.random()*99),n:n,e:e||'✅',g:Math.max(1,Math.min(99,g||1))});save();renderHabits();chime([587,784]);g3('hop');say('Yeni alışkanlık: '+n+'. Her gün birlikte takip ederiz!');return true;}
+function renderHabForm(){
+  $('habEmo').innerHTML=HAB_EMO.map(function(x){return '<button type="button" data-he="'+x+'" aria-pressed="'+(x===habNew.e)+'">'+x+'</button>';}).join('');
+  [].forEach.call(document.querySelectorAll('[data-ht]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-ht')===habNew.t));});
+  $('habGoalBox').hidden=habNew.t!=='n';$('hgVal').textContent=habNew.g;
+  var have=state.habits.map(function(h){return tr(h.n);});
+  $('habSug').innerHTML=HAB_SUG.filter(function(x){return have.indexOf(tr(x[1]))<0;}).map(function(x,i){return '<button type="button" data-sug="'+HAB_SUG.indexOf(x)+'">+ '+x[0]+' '+esc(tr(x[1]))+(x[2]>1?' · '+x[2]:'')+'</button>';}).join('');
+}
 function renderHabits(){
-  if(!$('habToday'))return;var tk=todayStr();
-  $('habToday').innerHTML=state.habits.length?state.habits.map(function(h){var on=habOn(tk,h.id),st=habStreak(h.id);return '<button type="button" data-hab="'+h.id+'" aria-pressed="'+on+'">'+(on?'✅':'⬜')+' '+esc(h.n)+(st>1?' <small>🔥'+st+'</small>':'')+'</button>';}).join(''):'<span class="empty">'+tr('Henüz alışkanlık yok. Aşağıdan seç ya da kendin yaz.')+'</span>';
-  var have=state.habits.map(function(h){return h.n;});
-  $('habSug').innerHTML=HAB_SUG.filter(function(x){return have.indexOf(tr(x))<0&&have.indexOf(x)<0;}).slice(0,state.habits.length?3:8).map(function(x){return '<button type="button" data-sug="'+esc(x)+'">+ '+esc(tr(x))+'</button>';}).join('');
+  if(!$('habToday'))return;var tk=todayStr(),n=state.habits.length,done=0;
+  var wk=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);wk.push(dk(d));}
+  $('habToday').innerHTML=n?state.habits.map(function(h){var on=habOn(tk,h.id);if(on)done++;var st=habStreak(h.id),g=h.g||1,c=habCnt(tk,h.id);
+    var dots=wk.map(function(k){return '<i class="'+(habOn(k,h.id)?'on':'')+'"></i>';}).join('');
+    var ctl=g>1?'<div class="hcnt"><button type="button" data-hm="'+h.id+'" aria-label="'+tr('Azalt')+'">−</button><b>'+c+'/'+g+'</b><button type="button" class="plus" data-hp="'+h.id+'" aria-label="'+tr('Arttır')+'">+</button></div>':'<button type="button" class="hbtn" data-hab="'+h.id+'" aria-pressed="'+on+'" aria-label="'+tr('Tamamlandı')+'">'+(on?'✓':'')+'</button>';
+    return '<div class="habItem'+(on?' done':'')+'"><span class="he">'+(h.e||'✅')+'</span><div class="hm"><b>'+esc(tr(h.n))+'</b><small>'+(st?'🔥 '+st+' '+tr('gün seri'):tr('Bugün başla!'))+'</small><span class="wkd">'+dots+'</span></div>'+ctl+'</div>';}).join('')
+    :'<div class="empty">'+tr('Henüz alışkanlık yok. Aşağıdan ekle!')+'</div>';
+  $('habRingTxt').textContent=done+'/'+n;var pc=n?done/n*94.2:0;$('habRingArc').setAttribute('stroke-dasharray',pc.toFixed(1)+' 100');
+  $('habSub').textContent=!n?tr('Kendi rutinini oluştur'):done===n?tr('Bugün hepsi tamam! 🎉'):tr('Bugün')+' '+(n-done)+' '+tr('kaldı');
+  if(!$('habForm').hidden)renderHabForm();
   renderHabTable();
 }
 function renderHabTable(){
@@ -3859,25 +3934,53 @@ function renderHabTable(){
   for(i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d);}
   if(!state.habits.length){$('habTbl').style.gridTemplateColumns='1fr';$('habTbl').innerHTML='<span style="color:var(--muted);font-weight:700">'+tr('Ana menüden bir alışkanlık ekle, burada tablo ve grafik olarak takip et.')+'</span>';$('habChart').innerHTML='';$('habStats').innerHTML='';$('habPct').textContent='';return;}
   var h='<span></span>'+days.map(function(d){return '<span class="hd">'+tr(DAYS_TR[d.getDay()])+'<br>'+d.getDate()+'</span>';}).join('');
-  state.habits.forEach(function(x){h+='<span class="hn"><button type="button" data-hdel="'+x.id+'" aria-label="'+tr('Sil')+'">✕</button>'+esc(x.n)+'</span>';days.forEach(function(d){var k=dk(d),on=habOn(k,x.id);h+='<button type="button" class="hc'+(on?' on':'')+(k===tk?' td':'')+'" data-hk="'+k+'" data-hid="'+x.id+'" aria-pressed="'+on+'">'+(on?'✓':'')+'</button>';});});
+  state.habits.forEach(function(x){h+='<span class="hn"><button type="button" data-hdel="'+x.id+'" aria-label="'+tr('Sil')+'">✕</button>'+(x.e||'')+' '+esc(tr(x.n))+'</span>';days.forEach(function(d){var k=dk(d),on=habOn(k,x.id);h+='<button type="button" class="hc'+(on?' on':'')+(k===tk?' td':'')+'" data-hk="'+k+'" data-hid="'+x.id+'" aria-pressed="'+on+'">'+(on?'✓':'')+'</button>';});});
   $('habTbl').style.gridTemplateColumns='minmax(70px,1.6fr) repeat(7,minmax(0,1fr))';$('habTbl').innerHTML=h;
-  var ch='',tot=0,n=state.habits.length;
-  for(i=13;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var kk=dk(dd),c=state.habits.filter(function(x){return habOn(kk,x.id);}).length,pc=Math.round(c/n*100);tot+=pc;ch+='<div title="'+pc+'%"><i style="height:'+Math.max(2,pc)+'%"></i><span>'+dd.getDate()+'</span></div>';}
+  var ch='',n=state.habits.length;
+  for(i=13;i>=0;i--){var dd=new Date();dd.setDate(dd.getDate()-i);var kk=dk(dd),c=state.habits.filter(function(x){return habOn(kk,x.id);}).length,pc=Math.round(c/n*100);ch+='<div title="'+pc+'%"><i style="height:'+Math.max(2,pc)+'%"></i><span>'+dd.getDate()+'</span></div>';}
   $('habChart').innerHTML=ch;
   var td=state.habits.filter(function(x){return habOn(tk,x.id);}).length;$('habPct').textContent=tr('Bugün')+' '+td+'/'+n;
-  $('habStats').innerHTML=state.habits.map(function(x){var c=0;for(var j=0;j<30;j++){var q=new Date();q.setDate(q.getDate()-j);if(habOn(dk(q),x.id))c++;}var p=Math.round(c/30*100),st=habStreak(x.id);return '<div class="habRow"><span style="min-width:0;flex:0 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.n)+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span>'+c+'/30'+(st?' · 🔥'+st:'')+'</span></div>';}).join('');
+  $('habStats').innerHTML=state.habits.map(function(x){var c=0;for(var j=0;j<30;j++){var q=new Date();q.setDate(q.getDate()-j);if(habOn(dk(q),x.id))c++;}var p=Math.round(c/30*100),st=habStreak(x.id);return '<div class="habRow"><span style="min-width:0;flex:0 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(x.e||'')+' '+esc(tr(x.n))+'</span><span class="bar"><i style="width:'+p+'%"></i></span><span>'+c+'/30'+(st?' · 🔥'+st:'')+'</span></div>';}).join('');
 }
-$('habAdd').addEventListener('click',function(){habAddName($('habIn').value);$('habIn').value='';});
-$('habIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();habAddName($('habIn').value);$('habIn').value='';}});
+function habCheered(id){var tk=todayStr(),all=state.habits.every(function(x){return habOn(tk,x.id);});chime([523,784]);g3('hop');say(all?'Bugünkü tüm alışkanlıklar tamam! Süpersin.':'Harika, işaretledim!');}
+$('habOpen').addEventListener('click',function(){var f=$('habForm');f.hidden=!f.hidden;$('habOpen').hidden=!f.hidden;if(!f.hidden){renderHabForm();setTimeout(function(){$('habIn').focus();},50);}});
+$('habClose').addEventListener('click',function(){$('habForm').hidden=true;$('habOpen').hidden=false;});
+$('habAdd').addEventListener('click',function(){if(habAdd(habNew.e,$('habIn').value,habNew.t==='n'?habNew.g:1)){$('habIn').value='';$('habForm').hidden=true;$('habOpen').hidden=false;}});
+$('habIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('habAdd').click();}});
+$('hgMinus').addEventListener('click',function(){habNew.g=Math.max(2,habNew.g-1);renderHabForm();});
+$('hgPlus').addEventListener('click',function(){habNew.g=Math.min(99,habNew.g+1);renderHabForm();});
 $('habGo').addEventListener('click',function(){tab('prog');setTimeout(function(){renderHabTable();$('habCard').scrollIntoView({behavior:'smooth',block:'start'});},150);});
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-hab]');if(t){var on=habToggle(todayStr(),t.getAttribute('data-hab'));renderHabits();if(on){chime([523,784]);g3('hop');var all=state.habits.every(function(x){return habOn(todayStr(),x.id);});say(all?'Bugünkü tüm alışkanlıklar tamam! Süpersin.':'Harika, işaretledim!');}return;}
-  t=e.target.closest('[data-sug]');if(t){habAddName(tr(t.getAttribute('data-sug')));return;}
+  var t=e.target.closest('[data-hab]'),tk=todayStr();if(t){var on=habToggle(tk,t.getAttribute('data-hab'));renderHabits();if(on)habCheered();return;}
+  t=e.target.closest('[data-hp],[data-hm]');if(t){var id=t.getAttribute('data-hp')||t.getAttribute('data-hm'),h=habById(id);if(!h)return;var c=state.hcnt[tk]||(state.hcnt[tk]={}),was=habOn(tk,id);
+    c[id]=Math.max(0,Math.min(99,(c[id]||0)+(t.hasAttribute('data-hp')?1:-1)));habSet(tk,id,c[id]>=h.g);save();renderHabits();if(!was&&c[id]>=h.g)habCheered();else if(t.hasAttribute('data-hp'))chime([587]);return;}
+  t=e.target.closest('[data-he]');if(t){habNew.e=t.getAttribute('data-he');renderHabForm();return;}
+  t=e.target.closest('[data-ht]');if(t){habNew.t=t.getAttribute('data-ht');renderHabForm();return;}
+  t=e.target.closest('[data-sug]');if(t){var sg=HAB_SUG[+t.getAttribute('data-sug')];if(sg&&habAdd(sg[0],tr(sg[1]),sg[2])){$('habForm').hidden=true;$('habOpen').hidden=false;}return;}
   t=e.target.closest('[data-hk]');if(t){habToggle(t.getAttribute('data-hk'),t.getAttribute('data-hid'));renderHabits();chime([587]);return;}
-  t=e.target.closest('[data-hdel]');if(t){var id=t.getAttribute('data-hdel'),hb=state.habits.filter(function(x){return x.id===id;})[0];if(!hb)return;if(t.getAttribute('data-sure')!=='1'){t.setAttribute('data-sure','1');t.textContent=tr('Sil?');setTimeout(function(){if(t.isConnected){t.removeAttribute('data-sure');t.textContent='✕';}},2500);return;}
-    state.habits=state.habits.filter(function(x){return x.id!==id;});for(var k in state.hdone){state.hdone[k]=state.hdone[k].filter(function(z){return z!==id;});if(!state.hdone[k].length)delete state.hdone[k];}save();renderHabits();}
+  t=e.target.closest('[data-hdel]');if(t){var did=t.getAttribute('data-hdel');if(!habById(did))return;if(t.getAttribute('data-sure')!=='1'){t.setAttribute('data-sure','1');t.textContent=tr('Sil?');setTimeout(function(){if(t.isConnected){t.removeAttribute('data-sure');t.textContent='✕';}},2500);return;}
+    state.habits=state.habits.filter(function(x){return x.id!==did;});for(var k in state.hdone){state.hdone[k]=state.hdone[k].filter(function(z){return z!==did;});if(!state.hdone[k].length)delete state.hdone[k];}for(var k2 in state.hcnt){delete state.hcnt[k2][did];}save();renderHabits();}
 });
-(function(){var t=todayStr();for(var k in state.hdone){if(dayDiff(k,t)>400)delete state.hdone[k];}})();
+(function(){var t=todayStr();for(var k in state.hdone){if(dayDiff(k,t)>400)delete state.hdone[k];}for(var k2 in state.hcnt){if(dayDiff(k2,t)>60)delete state.hcnt[k2];}})();
+
+/* ---- v2.12 Ana menü: süre + ses ---- */
+var AMB_ICO={none:'🔇',rain:'🌧️',waves:'🌊',forest:'🌲',library:'📚',white:'⚪',brown:'🟤',pad:'🎵'};
+var AMB_SHORT={none:'Sessiz',rain:'Yağmur',waves:'Dalga',forest:'Orman',library:'Kütüphane',white:'Beyaz',brown:'Kahverengi',pad:'Müzik'};
+function renderMainDur(){$('mdVal').textContent=durText(state.dur);[].forEach.call($('mdChips').children,function(b){b.setAttribute('aria-pressed',String(Number(b.getAttribute('data-md'))===state.dur));});}
+function setMainDur(sec){state.dur=Math.max(300,Math.min(43200,sec));save();renderMainDur();renderPresets();if(typeof renderInputs==='function')renderInputs();renderSummary(true);renderKinds();$('mainStart').textContent='▶ Odaklan · '+durText(state.dur);}
+$('mdMinus').addEventListener('click',function(){setMainDur(state.dur-300);chime([494]);});
+$('mdPlus').addEventListener('click',function(){setMainDur(state.dur+300);chime([587]);});
+$('mdChips').addEventListener('click',function(e){var b=e.target.closest('[data-md]');if(!b)return;setMainDur(Number(b.getAttribute('data-md')));chime([660]);});
+function renderMainAmb(){
+  if(!$('mainAmb')||!AMB_ICO||!AMBS)return;var k=state.amb.kind||'none';
+  $('mainAmb').innerHTML=AMBS.map(function(a){var on=a[0]===k;return '<button type="button" data-mamb="'+a[0]+'" aria-pressed="'+on+'" class="'+(on&&amb.on?'play':'')+'"><i>'+(AMB_ICO[a[0]]||'🎵')+'</i>'+tr(AMB_SHORT[a[0]]||a[1])+'</button>';}).join('');
+  $('mainAmbHint').textContent=k==='none'?'':(amb.on?tr('çalıyor · durdurmak için tekrar dokun'):tr('seans başlayınca çalar'));
+}
+$('mainAmb').addEventListener('click',function(e){var b=e.target.closest('[data-mamb]');if(!b)return;var k=b.getAttribute('data-mamb');
+  if(k==='none'){state.amb.kind='none';ambStop();}
+  else if(state.amb.kind===k&&amb.on){amb.preview=false;ambStop();}
+  else{state.amb.kind=k;state.amb.auto=true;amb.preview=true;ambStart(k);}
+  save();renderAmb();renderMainAmb();});
 
 /* ---- v2.10 Pabblo kendi kendine konuşur (seçilen yüze göre) ---- */
 var CHAT={
@@ -3910,7 +4013,7 @@ function chatTick(){
 setInterval(chatTick,5000);window.pabbloChat=function(){chatNext=0;chatTick();};
 function renderTalkSw(){$('talkSwitch').setAttribute('aria-checked',String(state.talkOn!==false));}
 $('talkSwitch').addEventListener('click',function(){state.talkOn=state.talkOn===false;save();renderTalkSw();if(state.talkOn)say('Yaşasın, konuşabilirim!');});
-renderTalkSw();renderPlan();renderHabits();renderMode();
+renderTalkSw();renderPlan();renderHabits();renderMode();renderMainDur();renderMainAmb();
 g3('setFace',state.face||'mutlu');renderFaces();
 $('tabFocus').addEventListener('click',function(){tab('focus');});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
@@ -4562,7 +4665,7 @@ function renderAmb(){
   $('ambVol').value=Math.round(state.amb.vol*100);
   $('ambAuto').setAttribute('aria-checked',String(state.amb.auto));
   var nm=(AMBS.filter(function(a){return a[0]===state.amb.kind;})[0]||AMBS[0])[1];
-  $('ambTest').textContent=amb.on?'■ Sesi durdur':'▶ Dinle: '+nm;
+  $('ambTest').textContent=amb.on?'■ Sesi durdur':'▶ Dinle: '+nm;if(typeof renderMainAmb==='function'&&$('mainAmb'))renderMainAmb();
   $('ambTest').disabled=state.amb.kind==='none';
   $('ambQuick').textContent=amb.on?'Ses: '+nm+' · kapat':(state.amb.kind==='none'?'Ses seçilmedi':'Ses: '+nm+' · aç');
   $('ambQuick').hidden=(state.amb.kind==='none');
