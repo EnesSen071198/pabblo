@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {{
     public void onCreate(Bundle savedInstanceState) {{
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
+        takeStart(getIntent());
         try {{
             android.view.Window w = getWindow();
             androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(true);
@@ -46,6 +47,23 @@ public class MainActivity extends BridgeActivity {{
             }}
         );
         checkMandatoryUpdate();
+    }}
+
+    // v2.6: Odaklan widget'ı seansı başlatma isteği bırakır, JS pending() ile alır
+    private void takeStart(android.content.Intent it) {{
+        if (it == null) return;
+        int m = it.getIntExtra("pabblo_start", 0);
+        if (m <= 0) return;
+        it.removeExtra("pabblo_start");
+        getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).edit()
+            .putInt("start_min", m).putLong("start_at", System.currentTimeMillis()).apply();
+    }}
+
+    @Override
+    public void onNewIntent(android.content.Intent intent) {{
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeStart(intent);
     }}
 
     // Derin Odak: arka plana geçerken ekran kapalı mıydı? (kilit = seans bozulmaz)
@@ -117,6 +135,17 @@ public class WidgetPlugin extends Plugin {{
             .edit().putString("json", call.getString("json", "{{}}")).apply();
         PabbloWidgetProvider.refreshAll(c);
         call.resolve();
+    }}
+
+    @PluginMethod
+    public void pending(PluginCall call) {{
+        android.content.SharedPreferences sp = getContext().getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
+        int m = sp.getInt("start_min", 0);
+        long at = sp.getLong("start_at", 0);
+        sp.edit().remove("start_min").remove("start_at").apply();
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();
+        r.put("min", (m > 0 && System.currentTimeMillis() - at < 120000) ? m : 0);
+        call.resolve(r);
     }}
 
     // Durum çubuğu: açık temada koyu simgeler, gece temasında açık simgeler
@@ -256,6 +285,8 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, PabbloWidgetProvider.class));
         for (int id : ids) m.updateAppWidget(id, build(c));
+        try {{ FocusWidget.refresh(c); }} catch (Exception ignored) {{ }}
+        try {{ ExamWidget.refresh(c); }} catch (Exception ignored) {{ }}
     }}
 }}
 ''')
@@ -435,6 +466,259 @@ public class MoodReceiver extends BroadcastReceiver {{
     }}
 }}
 ''')
+
+# ---------- v2.6: two more widgets ----------
+open(f'{jdir}/FocusWidget.java','w').write(f"""package {pkg};
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+public class FocusWidget extends AppWidgetProvider {{
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {{
+        for (int id : ids) m.updateAppWidget(id, build(c));
+    }}
+
+    static RemoteViews build(Context c) {{
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_focus);
+        int dur = 25, streak = 0; boolean en = false;
+        android.content.SharedPreferences sp = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
+        try {{
+            String js = sp.getString("json", "");
+            if (js.length() > 0) {{
+                JSONObject o = new JSONObject(js);
+                dur = Math.max(5, o.optInt("dur", 25));
+                streak = o.optInt("streak", 0);
+                en = "en".equals(o.optString("lang", "tr"));
+            }}
+        }} catch (Exception e) {{ }}
+        boolean happy = sp.getBoolean("happy", true);
+        v.setImageViewResource(R.id.f_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
+        v.setTextViewText(R.id.f_streak, "\\uD83D\\uDD25 " + streak);
+        String d = PabbloWidgetProvider.fmt(dur, en);
+        v.setTextViewText(R.id.f_btn, (en ? "\\u25B6 Focus \\u00B7 " : "\\u25B6 Odaklan \\u00B7 ") + d);
+        Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (i != null) {{
+            i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            i.putExtra("pabblo_start", dur);
+            PendingIntent p = PendingIntent.getActivity(c, 11, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            v.setOnClickPendingIntent(R.id.f_root, p);
+        }}
+        return v;
+    }}
+
+    static void refresh(Context c) {{
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, FocusWidget.class));
+        for (int id : ids) m.updateAppWidget(id, build(c));
+    }}
+}}
+""")
+open(f'{jdir}/ExamWidget.java','w').write(f"""package {pkg};
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.widget.RemoteViews;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import org.json.JSONObject;
+
+public class ExamWidget extends AppWidgetProvider {{
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {{
+        for (int id : ids) m.updateAppWidget(id, build(c));
+    }}
+
+    static RemoteViews build(Context c) {{
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_exam);
+        String name = "", date = ""; int min = 0; boolean en = false;
+        try {{
+            String js = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).getString("json", "");
+            if (js.length() > 0) {{
+                JSONObject o = new JSONObject(js);
+                name = o.optString("exName", ""); date = o.optString("exDate", "");
+                min = o.optInt("min", 0);
+                en = "en".equals(o.optString("lang", "tr"));
+                String today = new SimpleDateFormat("yyyy-M-d", Locale.US).format(new Date());
+                if (!today.equals(o.optString("day", today))) min = 0;
+            }}
+        }} catch (Exception e) {{ }}
+        long days = -1;
+        try {{
+            if (date.length() == 10) {{
+                Date ex = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date);
+                Calendar t = Calendar.getInstance();
+                t.set(Calendar.HOUR_OF_DAY, 0); t.set(Calendar.MINUTE, 0); t.set(Calendar.SECOND, 0); t.set(Calendar.MILLISECOND, 0);
+                days = Math.round((ex.getTime() - t.getTimeInMillis()) / 86400000.0);
+            }}
+        }} catch (Exception e) {{ }}
+        if (days < 0) {{
+            v.setTextViewText(R.id.e_name, en ? "Exam countdown" : "Sınav sayacı");
+            v.setTextViewText(R.id.e_days, "+");
+            v.setTextViewText(R.id.e_lbl, en ? "Tap to add your exam" : "Sınavını eklemek için dokun");
+        }} else if (days == 0) {{
+            v.setTextViewText(R.id.e_name, name);
+            v.setTextViewText(R.id.e_days, "\\uD83C\\uDF40");
+            v.setTextViewText(R.id.e_lbl, en ? "Today! Good luck" : "Bugün! Bol şans");
+        }} else {{
+            v.setTextViewText(R.id.e_name, name);
+            v.setTextViewText(R.id.e_days, String.valueOf(days));
+            v.setTextViewText(R.id.e_lbl, en ? (days == 1 ? "day left" : "days left") : "gün kaldı");
+        }}
+        v.setTextViewText(R.id.e_today, (en ? "Today " : "Bugün ") + PabbloWidgetProvider.fmt(min, en));
+        Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (i != null) {{
+            PendingIntent p = PendingIntent.getActivity(c, 12, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            v.setOnClickPendingIntent(R.id.e_root, p);
+        }}
+        return v;
+    }}
+
+    static void refresh(Context c) {{
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, ExamWidget.class));
+        for (int id : ids) m.updateAppWidget(id, build(c));
+    }}
+}}
+""")
+open(f'{res}/drawable/widget_bg2.xml','w').write("""<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#B9C4FF" android:endColor="#FFD3E6" android:angle="315"/>
+    <corners android:radius="24dp"/>
+</shape>
+""")
+open(f'{res}/drawable/widget_btn.xml','w').write("""<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#2B2F73"/>
+    <corners android:radius="999dp"/>
+</shape>
+""")
+open(f'{res}/drawable/widget_exam_bg.xml','w').write("""<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#5B6CFF" android:endColor="#9B6CFF" android:angle="315"/>
+    <corners android:radius="24dp"/>
+</shape>
+""")
+open(f'{res}/layout/widget_focus.xml','w').write("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/f_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="10dp"
+    android:background="@drawable/widget_bg2">
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <ImageView
+            android:id="@+id/f_face"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/pabblo_face"
+            android:contentDescription="Pabblo"/>
+        <TextView
+            android:id="@+id/f_streak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginStart="44dp"
+            android:textColor="#2B2F73"
+            android:textSize="12sp"
+            android:textStyle="bold"/>
+    </FrameLayout>
+    <TextView
+        android:id="@+id/f_btn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_btn"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="7dp"
+        android:paddingBottom="7dp"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:text="Odaklan"/>
+</LinearLayout>
+""")
+open(f'{res}/layout/widget_exam.xml','w').write("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/e_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="10dp"
+    android:background="@drawable/widget_exam_bg">
+    <TextView
+        android:id="@+id/e_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#E8EAFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="Sınav"/>
+    <TextView
+        android:id="@+id/e_days"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="40sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:text="0"/>
+    <TextView
+        android:id="@+id/e_lbl"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="gün kaldı"/>
+    <TextView
+        android:id="@+id/e_today"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#D6DAFF"
+        android:textSize="11sp"
+        android:maxLines="1"/>
+</LinearLayout>
+""")
+for nm,lay in (('focus','widget_focus'),('exam','widget_exam')):
+    open(f'{res}/xml/pabblo_{nm}_info.xml','w').write(f"""<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="80dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/{lay}"
+    android:previewLayout="@layout/{lay}"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"/>
+""")
+
 mp=f'{base}/AndroidManifest.xml'
 m=open(mp).read()
 if 'xmlns:tools' not in m:
@@ -479,6 +763,16 @@ if 'PabbloWidgetProvider' not in m:
 '''
     assert '</application>' in m
     m=m.replace('</application>',rcv+'    </application>',1)
+for cls,info in (('FocusWidget','pabblo_focus_info'),('ExamWidget','pabblo_exam_info')):
+    if cls not in m:
+        m=m.replace('</application>',f'''
+        <receiver android:name=".{cls}" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}"/>
+        </receiver>
+    </application>''',1)
 open(mp,'w').write(m)
 gp='android/app/build.gradle'
 if os.path.exists(gp):
