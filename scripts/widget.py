@@ -33,6 +33,28 @@ public class MainActivity extends BridgeActivity {{
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         takeStart(getIntent());
+        // v2.8: geri tuşu önce uygulamanın içinde geri gitsin (ayarlar, mağaza, sekmeler)
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {{
+            @Override
+            public void handleOnBackPressed() {{
+                final androidx.activity.OnBackPressedCallback self = this;
+                try {{
+                    getBridge().getWebView().evaluateJavascript(
+                        "(window.pabbloBack&&window.pabbloBack())?'1':'0'",
+                        value -> {{
+                            if (value == null || !value.contains("1")) {{
+                                self.setEnabled(false);
+                                getOnBackPressedDispatcher().onBackPressed();
+                                self.setEnabled(true);
+                            }}
+                        }});
+                }} catch (Exception e) {{
+                    self.setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    self.setEnabled(true);
+                }}
+            }}
+        }});
         try {{
             android.view.Window w = getWindow();
             androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView()).setAppearanceLightStatusBars(true);

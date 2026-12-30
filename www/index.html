@@ -487,6 +487,25 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .resTask{display:block;color:var(--good)!important;font-weight:800;margin-top:2px}
 #presets{flex-wrap:wrap!important;overflow:visible!important}#presets .chip{flex:1 1 auto}
 .hud span{max-width:240px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button.tabMain .tmIco{color:#fff;background:linear-gradient(135deg,#5B6CFF,#9B6CFF)!important;border:0!important;width:48px!important;height:48px!important;margin-top:-20px!important}
+.tabs button.tabMain .tmIco svg{width:24px;height:24px}
+.tabs button.tabMain[aria-selected="true"] .tmIco{box-shadow:0 0 0 4px var(--sel),0 8px 18px -6px rgba(60,60,160,.6)!important}
+.mbox.onb{display:flex;flex-direction:column;gap:14px}
+.onbHead{display:flex;gap:12px;align-items:center}.onbFace{flex:none;width:64px!important;height:64px!important;max-width:64px;align-self:center;object-fit:contain;border-radius:20px;box-shadow:0 8px 20px -8px rgba(60,60,160,.5)}
+.onbHead b{display:block;font-family:var(--font-display);font-size:1.25rem}.onbHead small{color:var(--muted);font-weight:700}
+.onbList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.onbList li{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border-radius:14px;padding:10px 12px;font-size:.9rem;line-height:1.3}
+.onbList i{font-style:normal;font-size:1.3rem}
+.kindGrid button{position:relative}
+.kindGrid .kdel{position:absolute;top:2px;right:6px;font-weight:900;color:var(--muted);font-size:1rem;line-height:1}
+.kindGrid .kadd{border-style:dashed!important;color:var(--accent)!important}
+.kindNew{display:flex;gap:8px}.kindNew input{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-weight:700;background:var(--surface);color:var(--fg)}
+.todBox{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:170px}
+.tod{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.tod b{font-size:.72rem;color:var(--accent);min-height:1em}
+.todCol{flex:1;width:70%;display:flex;align-items:flex-end;background:var(--surface2);border-radius:12px;overflow:hidden}
+.todCol i{display:block;width:100%;background:linear-gradient(180deg,#9B6CFF,#5B6CFF);border-radius:12px}
+.tod span{font-size:.72rem;font-weight:800;color:var(--muted);text-align:center}
 </style>
 <style>:root{padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -498,7 +517,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     <nav class="tabs" role="tablist" aria-label="Bölümler">
       <button type="button" role="tab" id="tabFocus" aria-selected="true" aria-controls="viewFocus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>Odak</button>
       <button type="button" role="tab" id="tabHome" aria-selected="false" aria-controls="viewHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Evim</button>
-      <button type="button" role="tab" id="tabMain" class="tabMain" aria-selected="false" aria-controls="viewMain"><span class="tmIco" aria-hidden="true"><img src="icon-192.png" alt=""></span>Ana menü</button>
+      <button type="button" role="tab" id="tabMain" class="tabMain" aria-selected="false" aria-controls="viewMain"><span class="tmIco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>Ana menü</button>
       <button type="button" role="tab" id="tabRoom" aria-selected="false" aria-controls="viewRoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1.5 13h-15zM9 7a3 3 0 0 1 6 0"/></svg>Mağaza</button>
       <button type="button" role="tab" id="tabCare" hidden aria-selected="false" aria-controls="viewCare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.2C1.9 8 4.2 5 7.4 5c1.9 0 3.4 1 4.6 2.5C13.2 6 14.7 5 16.6 5 19.8 5 22.1 8 21 11.3c-1.5 4.6-9 9.2-9 9.2z"/></svg>Bakım<i class="tabDot" id="careDot" hidden></i></button>
       <button type="button" role="tab" id="tabProg" aria-selected="false" aria-controls="viewProg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>İlerleme<i class="tabDot" id="progDot" hidden></i></button>
@@ -526,7 +545,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
         <div class="camBtns">
           <button type="button" id="zoomIn" aria-label="Yakınlaştır">+</button>
           <button type="button" id="zoomOut" aria-label="Uzaklaştır">&minus;</button>
-          <button type="button" id="nbBtn" aria-label="Komşu odaları göster veya gizle">Komşular</button>
+          <button type="button" id="nbBtn" aria-label="Diğer odaları göster veya gizle">Odalar</button>
           <button type="button" id="camReset" aria-label="Kamerayı sıfırla">Sıfırla</button>
           <button type="button" id="stageBig" aria-label="Sahneyi büyüt" aria-pressed="false">⤢</button>
         </div>
@@ -591,6 +610,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
             <button type="button" role="radio" data-k="okuma" data-s="1800"><i>📖</i><b>Okuma</b><small>30 dk</small></button>
             <button type="button" role="radio" data-k="soru" data-s="2700"><i>✏️</i><b>Soru çözümü</b><small>45 dk</small></button>
           </div>
+          <div class="kindNew" id="kindNew" hidden><input id="kindIn" maxlength="18" placeholder="örn. Matematik, Kodlama" aria-label="Kendi çalışma türün"><button type="button" class="btn sm" id="kindAdd">Ekle</button></div>
           <label class="taskIn" for="taskIn">Bu seansta ne yapacaksın?<input id="taskIn" maxlength="40" placeholder="örn. Paragraf 20 soru"></label>
           <div>
             <div class="eyebrow">Ya da süreyi kendin seç</div>
@@ -751,6 +771,19 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
           <div class="stack" id="tagBars" style="gap:10px"></div>
         </div>
         <div class="card stack">
+          <div class="row2"><div class="eyebrow" style="margin:0">Çalışma türüne göre</div><small class="rangeLbl" style="color:var(--muted);font-weight:800"></small></div>
+          <div class="stack" id="kindBars" style="gap:10px"></div>
+        </div>
+        <div class="card stack">
+          <div class="row2"><div class="eyebrow" style="margin:0">Günün hangi saatinde?</div><small class="rangeLbl" style="color:var(--muted);font-weight:800"></small></div>
+          <div class="todBox" id="todChart"></div>
+          <div class="summary" id="todSum"></div>
+        </div>
+        <div class="card stack">
+          <div class="eyebrow" style="margin:0">Seans istatistikleri</div>
+          <div class="stats" id="sessStats"></div>
+        </div>
+        <div class="card stack">
           <div class="row2"><div class="eyebrow" style="margin:0">Son 28 gün çalışma takvimi</div><small id="hmMeta" style="color:var(--muted);font-weight:800"></small></div>
           <div id="heatmapBox"></div>
         </div>
@@ -802,9 +835,22 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     </div>
   </div>
 </div>
+<div class="modal" id="onbModal" hidden><div class="mbox onb" role="dialog" aria-label="Hoş geldin">
+  <div class="onbHead"><img src="icon-192.png" alt="" class="onbFace"><div><b class="onbTitle">Merhaba! Ben Pabblo 👋</b><small>Senin çalışma arkadaşınım.</small></div></div>
+  <div class="chips" id="onbLang" role="radiogroup" aria-label="Dil"><button type="button" class="chip sm" role="radio" data-lang="tr">🇹🇷 Türkçe</button><button type="button" class="chip sm" role="radio" data-lang="en">🇬🇧 English</button></div>
+  <label class="taskIn" for="onbName">Sana nasıl hitap edeyim?<input id="onbName" maxlength="20" placeholder="Adın ya da takma adın" autocomplete="given-name"></label>
+  <ul class="onbList">
+    <li><i>⏱️</i><span><b>Odaklan:</b> bir süre seç, çalış. Pabblo yanında kalır.</span></li>
+    <li><i>🔮</i><span><b>Bilye kazan:</b> her 5 dakika bilye eder, seri yaptıkça bonus gelir.</span></li>
+    <li><i>🏠</i><span><b>Evini döşe:</b> bilyelerle eşya, kıyafet ve oda al.</span></li>
+    <li><i>📊</i><span><b>İlerle:</b> hangi derse ne kadar çalıştığını grafiklerde gör.</span></li>
+  </ul>
+  <button type="button" class="btn big-cta" id="onbGo">Başlayalım</button>
+</div></div>
 <div class="modal" id="setModal" hidden><div class="mbox" role="dialog" aria-label="Ayarlar">
   <div class="row2"><b style="font-family:var(--font-display);font-size:1.2rem">Ayarlar</b><button type="button" class="btn ghost sm" id="setClose">Kapat</button></div>
   <div class="setCat"><i aria-hidden="true">🎨</i>Görünüm</div>
+  <div class="card stack"><label class="taskIn" for="setName">Pabblo sana nasıl hitap etsin?<input id="setName" maxlength="20" placeholder="Adın ya da takma adın"></label></div>
   <div class="card stack"><div class="eyebrow" style="margin:0">Dil · Language</div><div class="chips" id="langChips" role="radiogroup" aria-label="Dil"><button type="button" class="chip" role="radio" data-lang="tr">🇹🇷 Türkçe</button><button type="button" class="chip" role="radio" data-lang="en">🇬🇧 English</button></div></div>
   <div class="card stack"><div class="eyebrow" style="margin:0">Tema</div><div class="themes" id="themeGrid" role="radiogroup" aria-label="Tema"></div></div>
   <div class="setCat"><i aria-hidden="true">⏱️</i>Odak seansı</div>
@@ -1073,7 +1119,7 @@ try{
   if(!raw){raw=localStorage.getItem(OLDKEY);fromOld=!!raw;}
   if(raw){
     var p=JSON.parse(raw);
-    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task'].forEach(function(k){if(k in p)state[k]=p[k];});
+    ['marbles','earned','minutes','sessions','dur','deep','sound','lastBonus','room','skin','theme','lang','kind','task','name','onb','kinds'].forEach(function(k){if(k in p)state[k]=p[k];});
     if(!p.v4)state.marbles=(Number(state.marbles)||0)+25;
     if(p.owned){['rooms','items','walls','floors','skins','acc','seasons','outfits'].forEach(function(k){if(Array.isArray(p.owned[k]))state.owned[k]=p.owned[k];});}
     if(p.look&&typeof p.look==='object')state.look=p.look;
@@ -1108,6 +1154,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}p
 var LANG=(state.lang==='en'||state.lang==='tr')?state.lang:(String(navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');
 var EN=window.PABBLO_EN||{};
 var PAT=[
+  [/^Tamam, artık sana (.+) diyeceğim!$/,function(m){return 'OK, I\'ll call you '+m[1]+'!';}],
   [/^Sonraki bilyelere ([\d:]+) var\.( Bonus seans sonunda eklenir\.)?$/,function(m){return 'Next marbles in '+m[1]+'.'+(m[2]?' Bonus is added at the end.':'');}],
   [/^(\d{4}-\d+-\d+): (.+)$/,function(m){return m[1]+': '+tr(m[2]);}],
   [/^cüzdanına eklendi\. Konu: (.+)\.$/,function(m){return 'added to your wallet. Subject: '+tr(m[1])+'.';}],
@@ -1221,7 +1268,8 @@ function chime(notes){
 }
 var toastT=null,bubbleT=null;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
-function say(msg){var b=$('bubble');b.textContent=msg;b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},2200);}
+function nm(){return (state.name||'').trim();}
+function say(msg){var b=$('bubble');msg=tr(msg);var n=nm();if(n&&msg.indexOf(n)<0&&Math.random()<0.45&&msg.length>1&&msg.charAt(1)===msg.charAt(1).toLowerCase()&&msg.charAt(0)!=='"'){msg=n+', '+msg.charAt(0).toLocaleLowerCase(LANG==='en'?'en':'tr')+msg.slice(1);}b.textContent=msg;b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},2200);}
 
 /* ============================================================
    3D SAHNE
@@ -2523,8 +2571,8 @@ function init3D(){
     if(!hold)focusTimer=setTimeout(function(){if(G.mode==='room'&&!G.holdFocus)preset('room');},2800);
   }
   function focusCreature(slot){
-    var ty={head:2.35,face:1.8,neck:1.25,feet:0.7}[slot]||1.5,d={head:5.6,face:4.4,neck:4.4,feet:4.6}[slot]||5.6;
-    var gl=cam.goal;gl.tx=C.g.position.x;gl.ty=ty;gl.tz=C.g.position.z;gl.dist=d*cam.fit;gl.phi=slot==='feet'?0.12:0.2;gl.theta=0.3;
+    var ty={head:1.55,face:1.4,neck:1.25,feet:1.05}[slot]||1.3,d={head:7,face:6.4,neck:6.4,feet:6.6}[slot]||6.8;
+    var gl=cam.goal;gl.tx=C.g.position.x;gl.ty=ty;gl.tz=C.g.position.z;gl.dist=d*cam.fit;gl.phi=slot==='feet'?0.16:0.22;gl.theta=0.3;
     clearTimeout(focusTimer);G.holdFocus=true;
   }
   function resize(){
@@ -3331,12 +3379,14 @@ function fsExit(){
 function stopTimers(){clearInterval(run.timer);clearTimeout(run.hideTimer);}
 function finish(){
   if(run.st!=='running')return;
-  var lastTask=(state.active&&state.active.task)||'';
+  var lastTask=(state.active&&state.active.task)||'',lastKind=(state.active&&state.active.kind)||'',stH=new Date(((state.active&&state.active.end)||Date.now())-run.total*1000).getHours();
   stopTimers();run.st='done';clearActive();
   var gain=run.info.total,mins=Math.round(run.total/60),today=todayStr(),dailyGot=false,sb=0,n=streakNext(),qBefore=claimableCount();
   if(state.lastBonus!==today){gain+=DAILY_BONUS;dailyGot=true;state.lastBonus=today;sb=streakBonusFor(n);gain+=sb;}
   state.streak.n=n;state.streak.last=today;state.streak.best=Math.max(state.streak.best||0,n);
   var rec=dayRec(today);rec.min+=mins;rec.n+=1;rec.max=Math.max(rec.max,mins);rec.tags[state.tag]=(rec.tags[state.tag]||0)+mins;
+  var kn=kindName(lastKind)||'Serbest';rec.kinds=rec.kinds||{};rec.kinds[kn]=(rec.kinds[kn]||0)+mins;
+  var hb=stH>=5&&stH<12?0:stH>=12&&stH<17?1:stH>=17&&stH<22?2:3;rec.hrs=rec.hrs||[0,0,0,0];rec.hrs[hb]+=mins;
   state.lastSession=today;
   finExtra=[];careTick();
   var cb=0;if(state.care.food>=50&&state.care.joy>=50){cb=Math.max(1,Math.round(run.info.total*0.1));gain+=cb;finExtra.push('<p>Pabblo mutlu ve tok: +'+cb+' bilye bonus.</p>');}
@@ -3411,6 +3461,15 @@ setTimeout(widgetStart,1200);document.addEventListener('resume',function(){setTi
 
 /* v2.7: çalışma türü + seans görevi */
 var KINDS={ders:'📚',derin:'🧠',deneme:'📝',tekrar:'🔁',okuma:'📖',soru:'✏️'};
+var KNAMES={ders:'Ders',derin:'Derin çalışma',deneme:'Deneme sınavı',tekrar:'Hızlı tekrar',okuma:'Okuma',soru:'Soru çözümü'};
+function kindName(k){if(!k)return '';if(k.indexOf('c:')===0)return k.slice(2);return KNAMES[k]||k;}
+function kindIco(k){if(!k)return '⏱️';return KINDS[k]||'⭐';}
+function buildKinds(){
+  var g=$('kindGrid');[].slice.call(g.querySelectorAll('.ck,.kadd')).forEach(function(x){x.remove();});
+  (state.kinds||[]).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='ck';b.setAttribute('role','radio');b.setAttribute('data-k','c:'+c.n);b.setAttribute('data-s',String(c.s));
+    b.innerHTML='<i>⭐</i><b></b><small>'+durText(c.s)+'</small><span class="kdel" data-kdel="'+c.n.replace(/"/g,'')+'" aria-label="Sil">×</span>';b.querySelector('b').textContent=c.n;g.appendChild(b);});
+  var a=document.createElement('button');a.type='button';a.className='kadd';a.innerHTML='<i>✍️</i><b>Kendin yaz</b><small>yeni tür</small>';g.appendChild(a);
+}
 function renderKinds(){
   var b=$('kindGrid').children,k=state.kind||'';
   for(var i=0;i<b.length;i++){var on=b[i].getAttribute('data-k')===k&&state.dur===Number(b[i].getAttribute('data-s'));b[i].setAttribute('aria-checked',String(on));}
@@ -3419,15 +3478,24 @@ function renderKinds(){
   if(document.activeElement!==$('taskIn'))$('taskIn').value=state.task||'';
 }
 $('kindGrid').addEventListener('click',function(e){
+  var del=e.target.closest('[data-kdel]');if(del){var dn=del.getAttribute('data-kdel');state.kinds=(state.kinds||[]).filter(function(c){return c.n!==dn;});if(state.kind==='c:'+dn)state.kind='';save();buildKinds();renderKinds();e.stopPropagation();return;}
+  if(e.target.closest('.kadd')){var kn=$('kindNew');kn.hidden=!kn.hidden;if(!kn.hidden)$('kindIn').focus();return;}
   var b=e.target.closest('[data-k]');if(!b)return;
   state.kind=b.getAttribute('data-k');state.dur=Number(b.getAttribute('data-s'));save();
   renderKinds();renderPresets();renderInputs();renderSummary(true);chime([587]);
 });
+$('kindAdd').addEventListener('click',function(){
+  var v=$('kindIn').value.trim().slice(0,18);if(!v)return;
+  state.kinds=(state.kinds||[]).filter(function(c){return c.n!==v;});if(state.kinds.length>=6)state.kinds.shift();
+  state.kinds.push({n:v,s:state.dur});state.kind='c:'+v;save();$('kindIn').value='';$('kindNew').hidden=true;buildKinds();renderKinds();chime([660,880]);
+});
+$('kindIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('kindAdd').click();});
+buildKinds();
 $('taskIn').addEventListener('input',function(){state.task=this.value.slice(0,40);save();});
 function hudSubText(){
   var t=(state.active&&state.active.task)||'',k=(state.active&&state.active.kind)||'';
-  if(t)return (KINDS[k]||'📝')+' '+t;
-  return (KINDS[k]?KINDS[k]+' ':'')+(state.tag&&state.tag!=='Genel'?state.tag+' · ':'')+'Pabblo örgü örüyor';
+  if(t)return kindIco(k)+' '+t;
+  return (k?kindIco(k)+' '+tr(kindName(k))+' · ':'')+(state.tag&&state.tag!=='Genel'?state.tag+' · ':'')+'Pabblo örgü örüyor';
 }
 $('presets').addEventListener('click',function(e){
   var b=e.target.closest('[data-s]');if(!b)return;
@@ -3470,7 +3538,7 @@ function renderTry(){
 function renderMain(){
   var m=todayMin(),n=0,d=state.days[todayStr()];if(d)n=d.n||0;
   var hr=new Date().getHours();
-  $('mainHello').textContent=hr<12?'Günaydın!':hr<18?'İyi günler!':'İyi akşamlar!';
+  var hn=nm();$('mainHello').textContent=hn?(tr(hr<12?'Günaydın':hr<18?'İyi günler':'İyi akşamlar')+', '+hn+'!'):(hr<12?'Günaydın!':hr<18?'İyi günler!':'İyi akşamlar!');
   $('mainToday').textContent=m?('Bugün '+fmtMin(m)+' çalıştın'):'Bugün henüz çalışmadın';
   $('mainStreak').textContent='🔥 '+streakNow()+' gün';
   $('mainStart').textContent='▶ Odaklan · '+durText(state.dur);
@@ -3495,6 +3563,59 @@ function mainGo(g){
   tab(g);
 }
 $('viewMain').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)mainGo(b.getAttribute('data-go'));});
+
+/* v2.8: ilk açılış karşılaması ve isim */
+function greetName(){
+  var n=nm(),hr=new Date().getHours();if(!n)return;
+  var g=hr<12?'Günaydın':hr<18?'Merhaba':'İyi akşamlar';
+  setTimeout(function(){var b=$('bubble');b.textContent=tr(g)+' '+n+'! '+tr(todayMin()?'Devam edelim mi?':'Bugün birlikte çalışalım mı?');b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},3200);},1400);
+}
+function openOnb(){
+  var m=$('onbModal');m.hidden=false;$('onbName').value=state.name||'';
+  var b=$('onbLang').children;for(var i=0;i<b.length;i++)b[i].setAttribute('aria-checked',String(b[i].getAttribute('data-lang')===LANG));
+}
+$('onbLang').addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(!b)return;var l=b.getAttribute('data-lang');if(l===LANG)return;state.lang=l;state.name=$('onbName').value.trim().slice(0,20);save();setTimeout(function(){location.reload();},120);});
+$('onbGo').addEventListener('click',function(){
+  var n=$('onbName').value.trim().slice(0,20);state.name=n;state.onb=1;save();$('onbModal').hidden=true;
+  $('setName').value=n;chime([523,659,784]);renderMain&&renderMain();
+  var b=$('bubble');b.textContent=n?(tr('Merhaba')+' '+n+'! '+tr('Hadi ilk seansımızı yapalım.')):tr('Hadi ilk seansımızı yapalım.');b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},3500);
+  g3('hop');
+});
+$('setName').value=state.name||'';
+$('setName').addEventListener('change',function(){state.name=this.value.trim().slice(0,20);save();renderMain();if(nm())say('Tamam, artık sana '+nm()+' diyeceğim!');});
+if(!state.onb){setTimeout(openOnb,600);}else{greetName();}
+
+/* v2.8: geri tuşu: önce açık pencereyi kapat, sonra Ana menüye dön, en son uygulamadan çık */
+window.pabbloBack=function(){
+  try{
+    var ms=document.querySelectorAll('.modal:not([hidden])');
+    if(ms.length){var m=ms[ms.length-1];if(m.id==='onbModal')return true;m.hidden=true;return true;}
+    if(run.st==='running'){var g=$('fsGiveUp');if(g&&!$('fsConfirm').hidden){$('fsKeep').click();}else if(g)g.click();return true;}
+    if(pv){endPreview();return true;}
+    if(houseOn){toggleHouse(false);return true;}
+    if(curTab!=='main'){tab('main');return true;}
+  }catch(e){}
+  return false;
+};
+
+/* v2.8: tür ve saat grafikleri */
+var KCOLS=['#5B6CFF','#FF5C9A','#0A9C6B','#FFA52C','#9B5CFF','#00B4D8','#FF6B5A','#62C370'];
+function rangeDays(){var t=todayStr(),o=[];for(var k in state.days){if(progRange&&dayDiff(k,t)>=progRange)continue;o.push(state.days[k]);}return o;}
+function renderKindCharts(){
+  var D=rangeDays(),kt={},hrs=[0,0,0,0],tot=0,n=0,mx=0,i;
+  D.forEach(function(d){var ks=d.kinds||{};for(var k in ks)kt[k]=(kt[k]||0)+ks[k];if(d.hrs)for(i=0;i<4;i++)hrs[i]+=d.hrs[i]||0;tot+=d.min||0;n+=d.n||0;mx=Math.max(mx,d.max||0);});
+  var lbl=progRange?(progRange+' gün'):'Tümü';[].forEach.call(document.querySelectorAll('.rangeLbl'),function(e){e.textContent=lbl;});
+  var keys=Object.keys(kt).sort(function(a,b){return kt[b]-kt[a];}),top=keys.length?kt[keys[0]]:1,h='';
+  var rev={};for(var kk in KNAMES)rev[KNAMES[kk]]=kk;
+  keys.forEach(function(k,idx){var col=KCOLS[idx%KCOLS.length],ic=rev[k]?KINDS[rev[k]]:(k==='Serbest'?'⏱️':'⭐');
+    h+='<div class="hbar"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ic+' '+esc(tr(k))+'</span><div class="bar"><i style="width:'+Math.round(kt[k]/top*100)+'%;background:'+col+'"></i></div><span>'+fmtMin(kt[k])+'</span></div>';});
+  $('kindBars').innerHTML=h||'<div class="msg"><p>Odak sekmesinde bir çalışma türü seçip seans bitirince burada görünür.</p></div>';
+  var L=['🌅 Sabah','☀️ Öğle','🌆 Akşam','🌙 Gece'],hm=Math.max.apply(null,hrs)||1,hh='',best=0;
+  for(i=0;i<4;i++){if(hrs[i]>hrs[best])best=i;hh+='<div class="tod"><b>'+(hrs[i]?fmtMin(hrs[i]):'')+'</b><div class="todCol"><i style="height:'+Math.max(4,Math.round(hrs[i]/hm*100))+'%"></i></div><span>'+L[i]+'</span></div>';}
+  $('todChart').innerHTML=hh;
+  $('todSum').textContent=hrs[best]?('En verimli zamanın: '+L[best].slice(L[best].indexOf(' ')+1)):'Seans bitirdikçe hangi saatlerde çalıştığın burada görünür.';
+  $('sessStats').innerHTML='<div><b>'+n+'</b><span>seans</span></div><div><b>'+(n?fmtMin(tot/n):'0 dk')+'</b><span>ortalama seans</span></div><div><b>'+fmtMin(mx)+'</b><span>en uzun seans</span></div>';
+}
 $('tabFocus').addEventListener('click',function(){tab('focus');});
 $('tabRoom').addEventListener('click',function(){tab('shop');});
 $('tabHome').addEventListener('click',function(){tab('home');});
@@ -3795,6 +3916,7 @@ function renderProg(){
   h='';keys.forEach(function(nm,idx){var col=DCOLS[idx%DCOLS.length];h+='<div class="hbar"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+nm.replace(/</g,'&lt;')+'</span><div class="bar"><i style="width:'+Math.round(tt[nm]/top*100)+'%;background:'+col+'"></i></div><span>'+fmtMin(tt[nm])+'</span></div>';});
   $('tagBars').innerHTML=h||'<div class="msg"><p>Bu aralıkta kayıt yok. Bir seans bitirince burada görünür.</p></div>';
   var rc=$('rangeChips').children;for(i=0;i<rc.length;i++)rc[i].setAttribute('aria-checked',String(Number(rc[i].getAttribute('data-r'))===progRange));
+  renderKindCharts();
   /* son 28 gün ısı haritası */
   (function(){
     var activeDays=0,cells='',goalM=state.goal.min||120;
