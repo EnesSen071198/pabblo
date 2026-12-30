@@ -2595,13 +2595,38 @@ function init3D(){
   /* ---- Kamera ---- */
   var cam={cur:{theta:0.62,phi:0.45,dist:14,tx:0,ty:1.9,tz:0},goal:{theta:0.62,phi:0.45,dist:14,tx:0,ty:1.9,tz:0},fit:1};
   function preset(mode){
+    G.focusObj=null;
     var g=cam.goal;
     if(HOUSE&&HOUSE.on){g.theta=0.12;g.phi=1.12;g.dist=40*cam.fit;g.tx=0.5;g.ty=0;g.tz=1.4;return;}
     if(mode==='room'){g.theta=0.62;g.phi=0.45;g.dist=16*Math.min(cam.fit,1.3);g.tx=1.7;g.ty=1.9;g.tz=1.7;}
     else{g.theta=0.5;g.phi=0.26;g.dist=8.6*Math.min(cam.fit,1.45);g.tx=C.tx;g.ty=1.45;g.tz=C.tz-0.1;}
   }
   var focusTimer=null;
+  /* v2.9: bakılan eşyanın önünü kapatan her şey (Pabblo dahil) saydamlaşır */
+  var occT=0,occOn=[];
+  function fadeObj(o,on){
+    o.traverse(function(m){
+      if(!m.isMesh)return;
+      if(on){if(m.userData._om)return;m.userData._om=m.material;var arr=Array.isArray(m.material)?m.material:[m.material];
+        var cl=arr.map(function(x){var y=x.clone();y.transparent=true;y.opacity=Math.min(x.opacity==null?1:x.opacity,0.18);y.depthWrite=false;return y;});m.material=Array.isArray(m.material)?cl:cl[0];}
+      else if(m.userData._om){var cur=m.material;m.material=m.userData._om;delete m.userData._om;(Array.isArray(cur)?cur:[cur]).forEach(function(x){x.dispose&&x.dispose();});}
+    });
+  }
+  function clearOcc(){occOn.forEach(function(o){fadeObj(o,false);});occOn=[];}
+  var _ray=new T.Ray(),_box=new T.Box3(),_tp=new T.Vector3(),_hit=new T.Vector3();
+  function updOcc(){
+    var f=G.focusObj;if(!f||!f.parent){if(occOn.length)clearOcc();return;}
+    _box.setFromObject(f);_box.getCenter(_tp);var dT=camera.position.distanceTo(_tp);
+    _ray.origin.copy(camera.position);_ray.direction.copy(_tp).sub(camera.position).normalize();
+    var cand=[C.g];for(var k in furn)if(furn[k]!==f)cand.push(furn[k]);
+    var now=[];
+    cand.forEach(function(o){if(!o.visible)return;_box.setFromObject(o);if(_box.isEmpty())return;_box.expandByScalar(0.05);
+      if(_box.containsPoint(camera.position)||(_ray.intersectBox(_box,_hit)&&camera.position.distanceTo(_hit)<dT-0.35))now.push(o);});
+    occOn.forEach(function(o){if(now.indexOf(o)<0)fadeObj(o,false);});
+    now.forEach(function(o){if(occOn.indexOf(o)<0)fadeObj(o,true);});occOn=now;
+  }
   function focusGroup(g,hold){
+    G.focusObj=g;
     var c=g.userData.fc,s=g.userData.fs;if(!c)return;
     var gl=cam.goal;gl.tx=c.x;gl.ty=c.y;gl.tz=c.z;
     gl.dist=clamp(Math.max(s.x,s.y,s.z)*1.6+3,4.2,11)*cam.fit;gl.phi=0.32;gl.theta=0.62;
@@ -2609,6 +2634,7 @@ function init3D(){
     if(!hold)focusTimer=setTimeout(function(){if(G.mode==='room'&&!G.holdFocus)preset('room');},2800);
   }
   function focusCreature(slot){
+    G.focusObj=null;
     var ty={head:1.55,face:1.4,neck:1.25,feet:1.05}[slot]||1.3,d={head:7,face:6.4,neck:6.4,feet:6.6}[slot]||6.8;
     var gl=cam.goal;gl.tx=C.g.position.x;gl.ty=ty;gl.tz=C.g.position.z;gl.dist=d*cam.fit;gl.phi=slot==='feet'?0.16:0.22;gl.theta=0.3;
     clearTimeout(focusTimer);G.holdFocus=true;
@@ -2652,7 +2678,7 @@ function init3D(){
   }
   function previewItem(id){
     var it=find('items',id);if(!it)return;
-    creatureOnTop(true);clearGhosts();V.lookOver=null;V.skinOver=null;V.equipOver=null;showRoom(it.room);
+    creatureOnTop(false);clearGhosts();V.lookOver=null;V.skinOver=null;V.equipOver=null;showRoom(it.room);
     var g=addGhost(it,0);focusGroup(g,true);
   }
   function previewLook(roomId,kind,id){
@@ -2905,6 +2931,7 @@ function init3D(){
     var cp=Math.cos(c.phi);
     camera.position.set(c.tx+c.dist*Math.sin(c.theta)*cp,c.ty+c.dist*Math.sin(c.phi),c.tz+c.dist*Math.cos(c.theta)*cp);
     camera.lookAt(c.tx,c.ty,c.tz);
+    occT-=dt;if(occT<=0){occT=0.12;try{updOcc();}catch(e){}}
     var cg=C.g,jump=0,wk=Math.min(1,dt*3);
     if(snow.visible&&snow.userData.cfg){var sc=snow.userData.cfg;for(var si=0;si<SN;si++){var yy=snPos[si*3+1]-sc.sp*dt;snPos[si*3]+=Math.sin(tAll*0.8+si)*sc.sw*dt;if(yy<0)yy=7;if(yy>7)yy=0;snPos[si*3+1]=yy;}snGeo.attributes.position.needsUpdate=true;}
     if(HOUSE.on){var rgp=roomGroups[V.room].position;cg.position.x+=(rgp.x+C.tx*HS-cg.position.x)*wk;cg.position.z+=(rgp.z+C.tz*HS-cg.position.z)*wk;}
