@@ -3674,6 +3674,12 @@ function judgeAway(since,back){
   });
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)onHide();else onShow();});
+/* v2.13.1: uygulamadan çıkınca ortam sesi ve tüm sesler durur, geri dönünce devam eder */
+function audioPause(){try{if(audio&&audio.state==='running')audio.suspend();}catch(e){}}
+function audioResume(){try{if(audio&&audio.state==='suspended'&&amb.on)audio.resume();}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)audioPause();else audioResume();});
+document.addEventListener('pause',audioPause);document.addEventListener('resume',audioResume);window.pabbloAudioPause=audioPause;window.pabbloAudioResume=audioResume;
+window.addEventListener('pagehide',audioPause);window.addEventListener('blur',function(){setTimeout(function(){if(document.hidden)audioPause();},300);});
 document.addEventListener('pause',onHide);
 document.addEventListener('resume',onShow);
 /* v2.6: "Odaklan" widget'ı: uygulamayı açar ve seansı hemen başlatır */

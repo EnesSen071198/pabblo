@@ -99,6 +99,7 @@ public class MainActivity extends BridgeActivity {{
         getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).edit()
             .putBoolean("pause_screen_off", screenOff)
             .putLong("pause_at", System.currentTimeMillis()).apply();
+        try {{ getBridge().getWebView().evaluateJavascript("window.pabbloAudioPause&&window.pabbloAudioPause()", null); }} catch (Exception ignored) {{ }}
         super.onPause();
     }}
 
@@ -106,6 +107,7 @@ public class MainActivity extends BridgeActivity {{
     public void onResume() {{
         super.onResume();
         try {{ Mood.opened(this); }} catch (Exception ignored) {{ }}
+        try {{ getBridge().getWebView().evaluateJavascript("window.pabbloAudioResume&&window.pabbloAudioResume()", null); }} catch (Exception ignored) {{ }}
         if (appUpdateManager == null) return;
         appUpdateManager.getAppUpdateInfo().addOnSuccessListener(info -> {{
             if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
