@@ -161,6 +161,22 @@ public class WidgetPlugin extends Plugin {{
         call.resolve();
     }}
 
+    // v2.14: Pabblo'nun güncel görünümü (renk + aksesuar) widget'ta
+    @PluginMethod
+    public void setLook(PluginCall call) {{
+        try {{
+            String b64 = call.getString("png", "");
+            int k = b64.indexOf(',');
+            if (k >= 0) b64 = b64.substring(k + 1);
+            byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            java.io.File f = new java.io.File(getContext().getFilesDir(), "pabblo_look.png");
+            java.io.FileOutputStream os = new java.io.FileOutputStream(f);
+            os.write(data); os.close();
+            PabbloWidgetProvider.refreshAll(getContext());
+        }} catch (Exception e) {{ }}
+        call.resolve();
+    }}
+
     @PluginMethod
     public void pending(PluginCall call) {{
         android.content.SharedPreferences sp = getContext().getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE);
@@ -263,6 +279,14 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
         for (int id : ids) m.updateAppWidget(id, build(c));
     }}
 
+    static android.graphics.Bitmap look(Context c) {{
+        try {{
+            java.io.File f = new java.io.File(c.getFilesDir(), "pabblo_look.png");
+            if (!f.exists()) return null;
+            return android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath());
+        }} catch (Exception e) {{ return null; }}
+    }}
+
     static String fmt(int min, boolean en) {{
         String dk = en ? " min" : " dk", sa = en ? " h" : " sa";
         if (min < 60) return min + dk;
@@ -294,7 +318,9 @@ public class PabbloWidgetProvider extends AppWidgetProvider {{
         String msg = en ? (min >= goal ? "Goal done!" : (min == 0 ? "Waiting for you" : "Keep going!"))
                         : (min >= goal ? "Hedef tamam!" : (min == 0 ? "Seni bekliyor" : "Devam et!"));
         boolean happy = c.getSharedPreferences("pabblo_widget", Context.MODE_PRIVATE).getBoolean("happy", true);
-        v.setImageViewResource(R.id.w_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
+        android.graphics.Bitmap lk = happy ? PabbloWidgetProvider.look(c) : null;
+        if (lk != null) v.setImageViewBitmap(R.id.w_face, lk);
+        else v.setImageViewResource(R.id.w_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
         if (!happy) msg = en ? "I missed you..." : "Seni özledim...";
         v.setTextViewText(R.id.w_msg, msg);
         Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
@@ -523,7 +549,9 @@ public class FocusWidget extends AppWidgetProvider {{
             }}
         }} catch (Exception e) {{ }}
         boolean happy = sp.getBoolean("happy", true);
-        v.setImageViewResource(R.id.f_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
+        android.graphics.Bitmap lk = happy ? PabbloWidgetProvider.look(c) : null;
+        if (lk != null) v.setImageViewBitmap(R.id.f_face, lk);
+        else v.setImageViewResource(R.id.f_face, happy ? R.drawable.pabblo_face : R.drawable.pabblo_face_sad);
         v.setTextViewText(R.id.f_streak, "\\uD83D\\uDD25 " + streak);
         String d = PabbloWidgetProvider.fmt(dur, en);
         v.setTextViewText(R.id.f_btn, (en ? "\\u25B6 Focus \\u00B7 " : "\\u25B6 Odaklan \\u00B7 ") + d);
