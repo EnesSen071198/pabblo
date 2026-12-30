@@ -535,6 +535,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
 .talk.on{opacity:1;transform:none}
 .talk:before{content:"";position:absolute;left:22px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
 .faceGrid.mini{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.faceGrid.mini button{padding:6px 0}.faceGrid.mini button span{display:none}
+.askSel{display:grid!important;grid-template-columns:1fr!important;gap:8px}.askSel button{padding:14px!important;text-align:left}.askSel small{white-space:normal!important}
 .faceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
 .faceGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font-weight:800;font-size:.7rem;cursor:pointer}
 .faceGrid button i{font-style:normal;font-size:1.4rem;line-height:1.1}
@@ -883,6 +884,11 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     </div>
   </div>
 </div>
+<div class="modal" id="askMode" hidden><div class="mbox" role="dialog" aria-label="Nasıl odaklanalım?" style="gap:12px">
+  <b style="font-size:1.1rem">Nasıl odaklanalım?</b><small id="askSub" style="color:var(--muted);font-weight:700"></small>
+  <div class="modeSel askSel"><button type="button" data-ask="deep"><b>🔒 Tam odak</b><small>Çıkış yok · +%25 bilye</small></button><button type="button" data-ask="free"><b>🌿 Serbest</b><small>Çıkabilirsin · ½ bilye</small></button></div>
+  <button type="button" class="btn ghost" id="askCancel">Vazgeç</button>
+</div></div>
 <div class="modal" id="onbModal" hidden><div class="mbox onb" role="dialog" aria-label="Hoş geldin">
   <div class="onbHead"><img src="icon-192.png" alt="" class="onbFace"><div><b class="onbTitle">Merhaba! Ben Pabblo 👋</b><small>Senin çalışma arkadaşınım.</small></div></div>
   <div class="chips" id="onbLang" role="radiogroup" aria-label="Dil"><button type="button" class="chip sm" role="radio" data-lang="tr">🇹🇷 Türkçe</button><button type="button" class="chip sm" role="radio" data-lang="en">🇬🇧 English</button></div>
@@ -3668,7 +3674,20 @@ function renderMain(){
   $('mcFood').style.width=Math.round(state.care.food)+'%';$('mcJoy').style.width=Math.round(state.care.joy)+'%';
 }
 $('tabMain').addEventListener('click',function(){tab('main');});
-$('mainStart').addEventListener('click',function(){tab('focus');if(run.st!=='idle'&&run.st!=='running'&&typeof resetSession==='function')resetSession();setTimeout(start,250);});
+$('mainStart').addEventListener('click',function(){
+  if(run.st==='running'){tab('focus');return;}
+  $('askSub').textContent=tr('Süre')+': '+durText(state.dur)+(state.task?' · '+state.task:'');
+  [].forEach.call(document.querySelectorAll('[data-ask]'),function(b){b.setAttribute('aria-checked',String((b.getAttribute('data-ask')==='deep')===!!state.deep));});
+  $('askMode').hidden=false;
+});
+$('askCancel').addEventListener('click',function(){$('askMode').hidden=true;});
+$('askMode').addEventListener('click',function(e){
+  if(e.target===$('askMode')){$('askMode').hidden=true;return;}
+  var b=e.target.closest('[data-ask]');if(!b)return;
+  state.deep=(b.getAttribute('data-ask')==='deep');save();$('askMode').hidden=true;
+  if(typeof renderMode==='function')renderMode();renderSwitches();renderSummary(true);
+  tab('focus');if(run.st!=='idle'&&run.st!=='running'&&typeof resetSession==='function')resetSession();setTimeout(start,250);
+});
 $('tryNext').addEventListener('click',function(){nextTry();renderTry();chime([523]);});
 $('tryGo').addEventListener('click',function(){
   if(!tryPick)return;var k=tryPick.kind,id=tryPick.it.id;
