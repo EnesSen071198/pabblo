@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {{
     @Override
     public void onCreate(Bundle savedInstanceState) {{
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(AdsPlugin.class);
         super.onCreate(savedInstanceState);
         takeStart(getIntent());
         // v2.8: geri tuşu önce uygulamanın içinde geri gitsin (ayarlar, mağaza, sekmeler)
@@ -258,6 +259,114 @@ public class WidgetPlugin extends Plugin {{
     }}
 }}
 ''')
+
+
+# v2.15: AdMob ödüllü reklam + UMP (GDPR) onayı
+ADS_APP='ca-app-pub-8961924009605741~9319781654'
+open(f'{jdir}/AdsPlugin.java','w').write("""package PKG;
+
+import android.app.Activity;
+import androidx.annotation.NonNull;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+@CapacitorPlugin(name = "PabbloAds")
+public class AdsPlugin extends Plugin {
+    private RewardedAd rewarded;
+    private boolean loading = false;
+    private final AtomicBoolean started = new AtomicBoolean(false);
+    private String unit = "";
+
+    private JSObject st() {
+        JSObject r = new JSObject();
+        ConsentInformation ci = UserMessagingPlatform.getConsentInformation(getContext());
+        r.put("canAds", ci.canRequestAds());
+        r.put("ready", rewarded != null);
+        r.put("privacy", ci.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED);
+        return r;
+    }
+
+    private void startSdk() {
+        if (started.getAndSet(true)) { load(); return; }
+        final Activity a = getActivity();
+        new Thread(() -> {
+            MobileAds.initialize(a, s -> a.runOnUiThread(this::load));
+        }).start();
+    }
+
+    private void load() {
+        final Activity a = getActivity();
+        if (a == null || loading || rewarded != null || unit.isEmpty()) return;
+        loading = true;
+        a.runOnUiThread(() -> RewardedAd.load(a, unit, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewarded = ad; loading = false; notifyListeners("adState", st()); }
+            @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { rewarded = null; loading = false; notifyListeners("adState", st()); }
+        }));
+    }
+
+    @PluginMethod
+    public void init(PluginCall call) {
+        unit = call.getString("unit", "");
+        final Activity a = getActivity();
+        if (a == null) { call.resolve(new JSObject()); return; }
+        final ConsentInformation ci = UserMessagingPlatform.getConsentInformation(a);
+        ConsentRequestParameters p = new ConsentRequestParameters.Builder().build();
+        a.runOnUiThread(() -> ci.requestConsentInfoUpdate(a, p,
+            () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(a, err -> {
+                if (ci.canRequestAds()) startSdk();
+                call.resolve(st());
+            }),
+            err -> { if (ci.canRequestAds()) startSdk(); call.resolve(st()); }));
+        // önceki oturumdan onay varsa beklemeden başla
+        if (ci.canRequestAds()) startSdk();
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) { load(); call.resolve(st()); }
+
+    @PluginMethod
+    public void show(PluginCall call) {
+        final Activity a = getActivity();
+        final RewardedAd ad = rewarded;
+        if (a == null || ad == null) { JSObject r = new JSObject(); r.put("earned", false); r.put("err", "notready"); call.resolve(r); load(); return; }
+        rewarded = null;
+        final AtomicBoolean earned = new AtomicBoolean(false);
+        final AtomicBoolean done = new AtomicBoolean(false);
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdDismissedFullScreenContent() {
+                if (!done.getAndSet(true)) { JSObject r = new JSObject(); r.put("earned", earned.get()); call.resolve(r); }
+                load();
+            }
+            @Override public void onAdFailedToShowFullScreenContent(@NonNull AdError e) {
+                if (!done.getAndSet(true)) { JSObject r = new JSObject(); r.put("earned", false); r.put("err", "show"); call.resolve(r); }
+                load();
+            }
+        });
+        a.runOnUiThread(() -> ad.show(a, item -> earned.set(true)));
+    }
+
+    @PluginMethod
+    public void privacy(PluginCall call) {
+        final Activity a = getActivity();
+        if (a == null) { call.resolve(); return; }
+        a.runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(a, err -> call.resolve(st())));
+    }
+}
+""".replace('PKG',pkg))
 
 open(f'{jdir}/PabbloWidgetProvider.java','w').write(f'''package {pkg};
 
@@ -825,11 +934,13 @@ for cls,info in (('FocusWidget','pabblo_focus_info'),('ExamWidget','pabblo_exam_
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}"/>
         </receiver>
     </application>''',1)
+if 'gms.ads.APPLICATION_ID' not in m:
+    m=m.replace('</application>',f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{ADS_APP}"/>\n    </application>',1)
 open(mp,'w').write(m)
 gp='android/app/build.gradle'
 if os.path.exists(gp):
     gg=open(gp).read()
-    dep='    implementation "com.google.android.play:app-update:2.1.0"\n'
+    dep='    implementation "com.google.android.play:app-update:2.1.0"\n    implementation "com.google.android.gms:play-services-ads:25.6.0"\n    implementation "com.google.android.ump:user-messaging-platform:4.0.0"\n'
     if 'com.google.android.play:app-update' not in gg and "project(':capacitor-android')" in gg:
         gg=gg.replace("    implementation project(':capacitor-android')",dep+"    implementation project(':capacitor-android')",1)
         open(gp,'w').write(gg)

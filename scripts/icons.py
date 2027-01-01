@@ -16,7 +16,7 @@ for d in fg:
     rm=Image.new('L',(n*4,n*4),0);ImageDraw.Draw(rm).ellipse([0,0,n*4-1,n*4-1],fill=255);rm=rm.resize((n,n),Image.LANCZOS)
     rd=Image.new('RGBA',(n,n),(0,0,0,0));rd.paste(big,(0,0),rm);rd.save(f'{p}/ic_launcher_round.png')
 os.makedirs(f'{res}/values',exist_ok=True)
-open(f'{res}/values/ic_launcher_background.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFE9E4</color>\n</resources>\n')
+open(f'{res}/values/ic_launcher_background.xml','w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#A66BFF</color>\n</resources>\n')
 for f in glob.glob(f'{res}/mipmap-anydpi-v26/*.xml'):
     open(f,'w').write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
 print('icons ok')

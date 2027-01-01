@@ -977,6 +977,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
       </section>
 
       <section id="viewRoom" role="tabpanel" aria-labelledby="tabRoom" class="stack" hidden>
+        <div class="card cat adCard" id="adCard" style="--c:#16B06A" hidden><div class="row2" style="gap:12px;align-items:center"><div style="font-size:2rem" aria-hidden="true">🎬</div><div style="flex:1"><b>Kısa bir reklam izle, +10 bilye kazan</b><small class="note" id="adInfo" style="display:block;margin-top:2px">Günde 5 kez</small></div><button type="button" class="btn sm" id="adBtn">İzle</button></div></div>
         <div class="card stack">
           <div>
             <div class="eyebrow" id="shopRoomLbl">Hangi oda?</div>
@@ -1035,6 +1036,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
   <div id="setMore" class="stack"></div>
   <div class="setCat"><i aria-hidden="true">🔔</i>Bildirimler</div>
   <div id="setNotif" class="stack"></div>
+  <button type="button" class="btn ghost sm" id="privBtn" hidden>Reklam gizlilik seçenekleri</button>
 </div></div>
 <div class="modal" id="gameModal" hidden><div class="mbox">
   <div class="row2"><b>Hafıza Kartları</b><span id="gameInfo"></span></div>
@@ -1348,7 +1350,7 @@ var FREE2={oturma:['l_plant','l_rug']};
 function giveFree(r){var a=[FREE[r]].concat(FREE2[r]||[]);a.forEach(function(id){if(id&&state.owned.items.indexOf(id)<0)state.owned.items.push(id);});return a;}
 state.owned.rooms.forEach(function(r){giveFree(r);});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}pushWidget();lookSoon();}
-var lookKey='',lookT=0;window.pabbloLook=function(){return G.lookShot&&G.lookShot();};
+var lookKey='',lookT=0;window.pabbloLook=function(sz){return G.lookShot&&G.lookShot(sz);};
 function lookSoon(){clearTimeout(lookT);lookT=setTimeout(updateLook,700);}
 function updateLook(){
   if(!G.ok||!G.lookShot||!state.equip)return;var k=state.skin+'|'+state.equip.head+'|'+state.equip.face+'|'+state.equip.neck+'|'+state.equip.feet;if(k===lookKey)return;
@@ -1361,6 +1363,7 @@ function updateLook(){
 var LANG=(state.lang==='en'||state.lang==='tr')?state.lang:(String(navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');
 var EN=window.PABBLO_EN||{};
 var PAT=[
+  [/^Bugün (\d+) hakkın kaldı$/,function(m){return m[1]+' left today';}],
   [/^Yeni alışkanlık: (.+)\. Her gün birlikte takip ederiz!$/,function(m){return 'New habit: '+m[1]+'. We\'ll track it together every day!';}],
   [/^Alışkanlığını unutma: (.+)$/,function(m){return 'Don\'t forget your habit: '+m[1];}],
   [/^(\d+) bilye \((.+) ×([\d,]+)\)$/,function(m){return m[1]+' marbles ('+tr(m[2])+' ×'+m[3].replace(',','.')+')';}],
@@ -2839,9 +2842,10 @@ function init3D(){
   }
   G.setFace=function(id){face=FACES[id]||FACES.mutlu;if(mood==='idle')applyFace();};
   /* v2.14: Pabblo'nun güncel görünümünden küçük resim (logo + widget) */
-  G.lookShot=function(){
+  G.lookShot=function(sz){
     try{
-      if(!G._r2){var c2=document.createElement('canvas');c2.width=c2.height=192;var r2=new T.WebGLRenderer({canvas:c2,antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setPixelRatio(1);r2.setSize(192,192,false);
+      sz=sz||192;if(G._r2&&G._r2sz!==sz){try{G._r2.dispose();}catch(e){}G._r2=null;}
+      if(!G._r2){var c2=document.createElement('canvas');c2.width=c2.height=sz;var r2=new T.WebGLRenderer({canvas:c2,antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setPixelRatio(1);r2.setSize(sz,sz,false);G._r2sz=sz;
         if(renderer.outputColorSpace)r2.outputColorSpace=renderer.outputColorSpace;if(renderer.outputEncoding!==undefined)r2.outputEncoding=renderer.outputEncoding;r2.toneMapping=renderer.toneMapping;r2.toneMappingExposure=renderer.toneMappingExposure;
         var ms=new T.Scene();ms.add(new T.HemisphereLight(0xffffff,0xd8c8ff,1.05));var dl=new T.DirectionalLight(0xffffff,0.6);dl.position.set(3,6,8);ms.add(dl);
         G._r2=r2;G._ms=ms;G._cam=new T.PerspectiveCamera(32,1,0.1,60);}
@@ -3511,7 +3515,7 @@ function renderPv(){
   }
   $('pvBar').hidden=false;$('hint').hidden=true;
 }
-function renderAll(){renderKinds();renderGoal();renderCare();renderPomo();renderAmb();renderAutoFit();renderTags();progBadge();renderWallet();renderStats();renderPresets();renderInputs();renderSummary(true);renderSwitches();renderRoomUI();renderShop();}
+function renderAll(){renderKinds();renderGoal();renderCare();renderPomo();renderAmb();renderAutoFit();renderTags();progBadge();renderWallet();renderStats();renderPresets();renderInputs();renderSummary(true);renderSwitches();renderRoomUI();renderShop();renderAd();}
 
 function startPreview(kind,id){
   if(houseOn)toggleHouse(false);
@@ -3655,7 +3659,7 @@ function selectRoom(id,noPreview){
 }
 
 function setPanels(mode){if($('extras'))$('extras').hidden=(mode==='running');$('setup').hidden=(mode!=='idle');$('running').hidden=(mode!=='running');$('result').hidden=(mode!=='result');$('breakCard').hidden=(mode!=='break');}
-function tab(which){
+function tab(which){try{renderAd();}catch(e){}
   var f=which==='focus',h=which==='home',sh=which==='shop',ca=which==='care',pr=which==='prog',mn=which==='main',was=curTab;
   curTab=which;sellConfirm=null;stopTour();if(which==='focus'&&typeof renderPlan==='function')setTimeout(renderPlan,0);
   if(stageOverlay){stageOverlay=false;}
@@ -3799,6 +3803,44 @@ function fail(why){
 function resetSession(){run.st='idle';g3('setMood','idle');g3('clearMarbles');setPanels('idle');$('hud').hidden=true;$('hint').hidden=!!pv;}
 
 /* Derin Odak: başka uygulamada 5 sn'den uzun kalırsan seans biter; ekran kilidi bozmaz. Karar geri dönüşte. */
+
+/* v2.15: ödüllü reklam (AdMob). Odak sırasında asla gösterilmez. */
+var AD_UNIT='ca-app-pub-8961924009605741/8568208270',AD_MAX=5,adSt={canAds:false,ready:false,privacy:false},adBusy=false;
+function adsPl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloAds;}
+function adLeft(){var d=todayStr();if(!state.adDay||state.adDay.d!==d)return AD_MAX;return Math.max(0,AD_MAX-state.adDay.n);}
+function renderAd(){
+  var c=$('adCard');if(!c)return;var pl=adsPl();
+  c.hidden=!pl||!adSt.canAds||!!state.active;
+  var pb=$('privBtn');if(pb)pb.hidden=!pl||!adSt.privacy;
+  if(c.hidden)return;
+  var left=adLeft(),b=$('adBtn');
+  b.disabled=adBusy||left<=0||!adSt.ready;
+  b.textContent=left<=0?'Yarın':(adSt.ready?'İzle':'Yükleniyor…');
+  $('adInfo').textContent=left<=0?'Bugünlük bitti. Yarın yine gel!':('Bugün '+left+' hakkın kaldı');
+}
+function adsInit(){
+  var pl=adsPl();if(!pl||!pl.init)return;
+  try{pl.addListener('adState',function(r){adSt=r||adSt;renderAd();});}catch(e){}
+  pl.init({unit:AD_UNIT}).then(function(r){if(r)adSt=r;renderAd();}).catch(function(){});
+  setInterval(function(){if(!adSt.canAds||adSt.ready||state.active)return;pl.status().then(function(r){if(r){adSt=r;renderAd();}}).catch(function(){});},30000);
+}
+function adWatch(){
+  var pl=adsPl();if(!pl||adBusy||state.active||adLeft()<=0)return;
+  adBusy=true;renderAd();
+  try{audioPause&&audioPause();}catch(e){}
+  pl.show().then(function(r){
+    adBusy=false;
+    if(r&&r.earned){var d=todayStr();if(!state.adDay||state.adDay.d!==d)state.adDay={d:d,n:0};state.adDay.n++;state.marbles+=10;state.earned+=10;save();renderWallet();toast('+10 bilye! Teşekkürler 💚');}
+    else if(r&&r.err)toast('Reklam şu an hazır değil, biraz sonra dene.');
+    adSt.ready=false;renderAd();
+    try{audioResume&&audioResume();}catch(e){}
+  }).catch(function(){adBusy=false;renderAd();});
+}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#adBtn'))adWatch();
+  else if(t.closest('#privBtn')){var pl=adsPl();if(pl&&pl.privacy)pl.privacy().then(function(r){if(r)adSt=r;renderAd();}).catch(function(){});}
+});
 function widgetPl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloWidget;}
 function pauseInfo(){var pl=widgetPl();if(!pl||!pl.pauseInfo)return Promise.resolve(null);return pl.pauseInfo().catch(function(){return null;});}
 function onHide(){if(run.st!=='running'||!state.active)return;if(!state.active.hiddenAt){state.active.hiddenAt=Date.now();save();}}
@@ -3954,7 +3996,7 @@ function openOnb(){
 }
 $('onbLang').addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(!b)return;var l=b.getAttribute('data-lang');if(l===LANG)return;state.lang=l;state.name=$('onbName').value.trim().slice(0,20);save();setTimeout(function(){location.reload();},120);});
 $('onbGo').addEventListener('click',function(){
-  var n=$('onbName').value.trim().slice(0,20);state.name=n;state.onb=1;save();$('onbModal').hidden=true;
+  var n=$('onbName').value.trim().slice(0,20);state.name=n;state.onb=1;save();$('onbModal').hidden=true;setTimeout(adsInit,4000);
   try{document.activeElement&&document.activeElement.blur();}catch(e){}window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0);},350);
   $('setName').value=n;chime([523,659,784]);renderMain&&renderMain();
   var b=$('bubble');b.textContent=n?(tr('Merhaba')+' '+n+'! '+tr('Hadi ilk seansımızı yapalım.')):tr('Hadi ilk seansımızı yapalım.');b.hidden=false;clearTimeout(bubbleT);bubbleT=setTimeout(function(){b.hidden=true;},3500);
@@ -3962,7 +4004,7 @@ $('onbGo').addEventListener('click',function(){
 });
 $('setName').value=state.name||'';
 $('setName').addEventListener('change',function(){state.name=this.value.trim().slice(0,20);save();renderMain();if(nm())say('Tamam, artık sana '+nm()+' diyeceğim!');});
-if(!state.onb){setTimeout(openOnb,600);}else{greetName();}
+if(!state.onb){setTimeout(openOnb,600);}else{greetName();setTimeout(adsInit,2500);}
 
 /* v2.8: geri tuşu: önce açık pencereyi kapat, sonra Ana menüye dön, en son uygulamadan çık */
 window.pabbloBack=function(){

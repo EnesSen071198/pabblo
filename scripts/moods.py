@@ -44,7 +44,7 @@ def sad_icon(src):
 
 if __name__ == '__main__':
     src = Image.open(SRC)
-    sad = sad_icon(src)
+    sad = Image.open('www/icon-sad-512.png').convert('RGBA') if os.path.exists('www/icon-sad-512.png') else sad_icon(src)
     os.makedirs('www', exist_ok=True)
     res = 'android/app/src/main/res'
     if os.path.isdir(res):
