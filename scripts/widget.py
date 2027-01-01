@@ -301,14 +301,14 @@ public class AdsPlugin extends Plugin {
     }
 
     private void startSdk() {
-        if (started.getAndSet(true)) { load(); return; }
+        if (started.getAndSet(true)) { loadAd(); return; }
         final Activity a = getActivity();
         new Thread(() -> {
-            MobileAds.initialize(a, s -> a.runOnUiThread(this::load));
+            MobileAds.initialize(a, s -> a.runOnUiThread(this::loadAd));
         }).start();
     }
 
-    private void load() {
+    private void loadAd() {
         final Activity a = getActivity();
         if (a == null || loading || rewarded != null || unit.isEmpty()) return;
         loading = true;
@@ -336,24 +336,24 @@ public class AdsPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void status(PluginCall call) { load(); call.resolve(st()); }
+    public void status(PluginCall call) { loadAd(); call.resolve(st()); }
 
     @PluginMethod
     public void show(PluginCall call) {
         final Activity a = getActivity();
         final RewardedAd ad = rewarded;
-        if (a == null || ad == null) { JSObject r = new JSObject(); r.put("earned", false); r.put("err", "notready"); call.resolve(r); load(); return; }
+        if (a == null || ad == null) { JSObject r = new JSObject(); r.put("earned", false); r.put("err", "notready"); call.resolve(r); loadAd(); return; }
         rewarded = null;
         final AtomicBoolean earned = new AtomicBoolean(false);
         final AtomicBoolean done = new AtomicBoolean(false);
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override public void onAdDismissedFullScreenContent() {
                 if (!done.getAndSet(true)) { JSObject r = new JSObject(); r.put("earned", earned.get()); call.resolve(r); }
-                load();
+                loadAd();
             }
             @Override public void onAdFailedToShowFullScreenContent(@NonNull AdError e) {
                 if (!done.getAndSet(true)) { JSObject r = new JSObject(); r.put("earned", false); r.put("err", "show"); call.resolve(r); }
-                load();
+                loadAd();
             }
         });
         a.runOnUiThread(() -> ad.show(a, item -> earned.set(true)));
