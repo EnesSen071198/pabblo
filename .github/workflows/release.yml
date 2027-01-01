@@ -5,6 +5,9 @@ on:
       version_name:
         description: Surum adi (ornek 1.0.0)
         default: "1.0.0"
+      version_code:
+        description: Surum kodu (bos birakilirsa calistirma numarasi). Play'deki son koddan buyuk olmali.
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -13,7 +16,7 @@ jobs:
     env:
       KS_ALIAS: pabblo
       KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-      VERSION_CODE: ${{ github.run_number }}
+      VERSION_CODE: ${{ inputs.version_code || github.run_number }}
       VERSION_NAME: ${{ inputs.version_name }}
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +39,7 @@ jobs:
           echo "KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - run: npm install
       - run: npx cap add android
-      - run: pip install pillow && python3 scripts/icons.py
+      - run: pip install pillow && python3 scripts/icons.py && python3 scripts/moods.py
       - run: python3 scripts/widget.py
       - run: python3 scripts/release.py
       - run: npx cap sync android
@@ -44,6 +47,7 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Pabblo-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
