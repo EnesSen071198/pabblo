@@ -47,6 +47,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visi
 .wallet{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);padding:6px 13px 6px 9px;border-radius:999px;font-variant-numeric:tabular-nums;box-shadow:0 6px 16px -10px var(--shadow)}
 .wallet b{font-family:var(--font-display);font-size:1.12rem}
 .wallet .wl{color:var(--muted);font-size:.76rem}
+.adPlus{width:24px;height:24px;border-radius:50%;border:0;background:linear-gradient(135deg,#16B06A,#5FE3A1);color:#fff;font-weight:900;font-size:1.05rem;line-height:1;display:grid;place-items:center;margin-left:2px;padding:0;box-shadow:0 4px 10px -4px rgba(22,176,106,.8);cursor:pointer;animation:adPulse 2.4s ease-in-out infinite}
+.adPlus[disabled]{filter:grayscale(1);opacity:.5;animation:none}
+@keyframes adPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .marble{width:20px;height:20px;border-radius:50%;flex:none;display:inline-block;background:radial-gradient(circle at 30% 24%,#fff 0 14%,rgba(255,255,255,0) 30%),radial-gradient(circle at 70% 78%,rgba(255,255,255,.6) 0 14%,rgba(255,255,255,0) 45%),conic-gradient(from 210deg,#FFE08A,#FFB3D4,#C9B8FF,#9BE3FF,#9CF5D8,#FFE08A);box-shadow:inset 0 -2px 4px rgba(150,120,220,.25),0 2px 4px rgba(150,130,220,.35)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px var(--shadow)}
 .tabs button{position:relative;border:0;background:transparent;padding:7px 2px 6px;border-radius:14px;font-weight:800;color:var(--muted);font-size:.72rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:background .15s,color .15s}
@@ -654,7 +657,7 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     <div class="topRight">
       <button type="button" class="setBtn" id="setBtn" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <div class="streakPill" aria-label="Günlük seri" title="Günlük seri">&#128293; <span id="topStreak">0</span></div>
-      <div class="wallet" aria-label="Bilye sayısı"><span class="marble" aria-hidden="true"></span><b id="wallet">0</b><span class="wl">bilye</span></div>
+      <div class="wallet" id="walletBox" aria-label="Bilye sayısı"><span class="marble" aria-hidden="true"></span><b id="wallet">0</b><span class="wl">bilye</span><button type="button" class="adPlus" id="adPlus" aria-label="Reklam izle, +10 bilye" hidden>+</button></div>
     </div>
   </header>
 
@@ -977,7 +980,6 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
       </section>
 
       <section id="viewRoom" role="tabpanel" aria-labelledby="tabRoom" class="stack" hidden>
-        <div class="card cat adCard" id="adCard" style="--c:#16B06A" hidden><div class="row2" style="gap:12px;align-items:center"><div style="font-size:2rem" aria-hidden="true">🎬</div><div style="flex:1"><b>Kısa bir reklam izle, +10 bilye kazan</b><small class="note" id="adInfo" style="display:block;margin-top:2px">Günde 5 kez</small></div><button type="button" class="btn sm" id="adBtn">İzle</button></div></div>
         <div class="card stack">
           <div>
             <div class="eyebrow" id="shopRoomLbl">Hangi oda?</div>
@@ -1024,6 +1026,13 @@ html[lang="en"] .catGrid button span{font-size:.64rem;letter-spacing:-.02em}
     <li><i>📊</i><span><b>İlerle:</b> hangi derse ne kadar çalıştığını grafiklerde gör.</span></li>
   </ul>
   <button type="button" class="btn big-cta" id="onbGo">Başlayalım</button>
+</div></div>
+<div class="modal" id="adModal" hidden><div class="mbox stack" role="dialog" aria-label="Reklam izle" style="text-align:center">
+  <div style="font-size:3rem" aria-hidden="true">🎬</div>
+  <b style="font-family:var(--font-display);font-size:1.25rem">Kısa bir reklam izle, +10 bilye kazan</b>
+  <p class="note" id="adInfo" style="margin:0">Günde 5 kez</p>
+  <button type="button" class="btn big-cta" id="adBtn">İzle</button>
+  <button type="button" class="btn ghost" id="adClose">Vazgeç</button>
 </div></div>
 <div class="modal" id="setModal" hidden><div class="mbox" role="dialog" aria-label="Ayarlar">
   <div class="row2"><b style="font-family:var(--font-display);font-size:1.2rem">Ayarlar</b><button type="button" class="btn ghost sm" id="setClose">Kapat</button></div>
@@ -3809,14 +3818,15 @@ var AD_UNIT='ca-app-pub-8961924009605741/8568208270',AD_MAX=5,adSt={canAds:false
 function adsPl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloAds;}
 function adLeft(){var d=todayStr();if(!state.adDay||state.adDay.d!==d)return AD_MAX;return Math.max(0,AD_MAX-state.adDay.n);}
 function renderAd(){
-  var c=$('adCard');if(!c)return;var pl=adsPl();
-  c.hidden=!pl||!adSt.canAds||!!state.active;
+  var pl=adsPl(),p=$('adPlus');if(!p)return;
+  var show=!!pl&&adSt.canAds&&!state.active;p.hidden=!show;
   var pb=$('privBtn');if(pb)pb.hidden=!pl||!adSt.privacy;
-  if(c.hidden)return;
-  var left=adLeft(),b=$('adBtn');
+  var left=adLeft();p.disabled=left<=0;
+  var b=$('adBtn');if(!b)return;
   b.disabled=adBusy||left<=0||!adSt.ready;
   b.textContent=left<=0?'Yarın':(adSt.ready?'İzle':'Yükleniyor…');
   $('adInfo').textContent=left<=0?'Bugünlük bitti. Yarın yine gel!':('Bugün '+left+' hakkın kaldı');
+  if(state.active&&!$('adModal').hidden)$('adModal').hidden=true;
 }
 function adsInit(){
   var pl=adsPl();if(!pl||!pl.init)return;
@@ -3830,7 +3840,7 @@ function adWatch(){
   try{audioPause&&audioPause();}catch(e){}
   pl.show().then(function(r){
     adBusy=false;
-    if(r&&r.earned){var d=todayStr();if(!state.adDay||state.adDay.d!==d)state.adDay={d:d,n:0};state.adDay.n++;state.marbles+=10;state.earned+=10;save();renderWallet();toast('+10 bilye! Teşekkürler 💚');}
+    if(r&&r.earned){var d=todayStr();if(!state.adDay||state.adDay.d!==d)state.adDay={d:d,n:0};state.adDay.n++;state.marbles+=10;state.earned+=10;save();renderWallet();toast('+10 bilye! Teşekkürler 💚');$('adModal').hidden=true;}
     else if(r&&r.err)toast('Reklam şu an hazır değil, biraz sonra dene.');
     adSt.ready=false;renderAd();
     try{audioResume&&audioResume();}catch(e){}
@@ -3838,7 +3848,9 @@ function adWatch(){
 }
 document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest('#adBtn'))adWatch();
+  if(t.closest('#adPlus')){if(state.active)return;$('adModal').hidden=false;renderAd();var pl0=adsPl();if(pl0&&!adSt.ready)pl0.status().then(function(r){if(r){adSt=r;renderAd();}}).catch(function(){});}
+  else if(t.closest('#adClose'))$('adModal').hidden=true;
+  else if(t.closest('#adBtn'))adWatch();
   else if(t.closest('#privBtn')){var pl=adsPl();if(pl&&pl.privacy)pl.privacy().then(function(r){if(r)adSt=r;renderAd();}).catch(function(){});}
 });
 function widgetPl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PabbloWidget;}
